@@ -234,8 +234,10 @@ details[open] summary::after{transform:rotate(90deg)}
     <div class="chips" id="zones"></div>
     <div class="chips" id="ctrs"></div>
     <div class="chips" id="togs"></div>
+    <div class="chips" id="sems"></div>
     <div class="legend"><span><i class="lg k">1</i>Mon top 15</span><span><i class="lg r"></i>Retenue (31)</span><span><i class="lg e"></i>Écartée, cours (101)</span><span><i class="lg g"></i>Exclue, géographie (51)</span></div>
     <div class="lh"><h2 id="lcount"></h2><select id="sort" aria-label="Trier"><option value="score">Score du comparatif</option><option value="top">Mon top 15</option><option value="qs">Rang QS</option><option value="cost">Coût</option><option value="name">Nom</option></select></div>
+    <p class="note" id="lnote" hidden style="margin:-2px 4px 8px"></p>
     <div id="list"></div>
     <p class="foot" id="foot"></p>
   </div>
@@ -256,7 +258,7 @@ const qsNum=u=>{const m=String(u.qs||"").match(/^\d+/);return m?+m[0]:null};
 const ZONES=["Europe","Asie","Amérique du Nord","Amérique du Sud","Afrique","Océanie"];
 const HI=new Set(["380","756","156","056","840","752","276","392","528","158","203","344","124"]);
 const KEY="echanges-2728-top15-v2",WS=1024,mq=matchMedia("(max-width: 760px)"),reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let S=[],byId={},PRESET=[],COURS={},VERSION="",GEOSRC="",showG=false,order=[],hist=[],sel=null,hover=null,view="explorer",q="",zone=null,ctry=new Set(),showE=false,onlyTop=false,sortBy="score";
+let S=[],byId={},PRESET=[],COURS={},VERSION="",GEOSRC="",showG=false,semF="",order=[],hist=[],sel=null,hover=null,view="explorer",q="",zone=null,ctry=new Set(),showE=false,onlyTop=false,sortBy="score";
 const pos=id=>order.indexOf(id)+1;
 const side=$("#side");
 
@@ -283,7 +285,8 @@ $("#toast").addEventListener("click",e=>{if(e.target.closest("[data-undo]")){und
 
 /* ---------- filters & list ---------- */
 const inBase=u=>u.st==="r"||(u.st==="e"&&showE)||(u.st==="g"&&showG);
-const visible=u=>u.id===sel||((onlyTop?pos(u.id)>0:(inBase(u)||pos(u.id)>0))&&(!zone||u.zone===zone)&&(!ctry.size||ctry.has(u.country)));
+const semOK=u=>!semF||u[semF]===true;
+const visible=u=>u.id===sel||(semOK(u)&&(onlyTop?pos(u.id)>0:(inBase(u)||pos(u.id)>0))&&(!zone||u.zone===zone)&&(!ctry.size||ctry.has(u.country)));
 const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const matchQ=u=>{const n=norm(q);return [u.short,u.name,u.city,u.country].some(f=>norm(f).includes(n))};
 const STW={r:0,e:1,g:2};
@@ -295,17 +298,19 @@ if(sortBy==="name")return a.short.localeCompare(b.short,"fr");
 return re||(a.rank||99)-(b.rank||99)||a.short.localeCompare(b.short,"fr")}
 const icon=u=>{const p=pos(u.id);return p?`<span class="bd${p>10?" res":""}">${p}</span>`:`<span class="ic"><i class="${u.st==="r"?"o":u.st}"></i></span>`};
 const rowHTML=u=>`<button class="row${u.id===sel?" on":""}" data-id="${esc(u.id)}">${icon(u)}<span class="tx"><span class="t1">${esc(u.short)}</span><span class="t2">${esc(u.city)}, ${esc(u.country)}${u.st==="e"?" · écartée (cours)":u.st==="g"?" · exclue (géographie)":""}</span></span><span class="acc">${u.st==="r"?`<b>${nf(u.score,2)}</b>${u.rank}${u.rank===1?"re":"e"} sur 31`:(qsNum(u)?`QS ${qsNum(u)}`:"")}</span></button>`;
-function renderChips(){const base=S.filter(inBase);const n=f=>base.filter(f).length;
+function renderChips(){const all=S.filter(inBase),base=all.filter(semOK);const n=f=>base.filter(f).length;
 $("#zones").innerHTML=`<button class="chip" data-z="" aria-pressed="${!zone}">Toutes <b>${base.length}</b></button>`+ZONES.filter(z=>zone===z||n(u=>u.zone===z)).map(z=>`<button class="chip" data-z="${esc(z)}" aria-pressed="${zone===z}">${esc(z)} <b>${n(u=>u.zone===z)}</b></button>`).join("");
 const cs=zone?[...new Set(S.filter(u=>u.zone===zone).map(u=>u.country))].sort((a,b)=>a.localeCompare(b,"fr")):[];
 $("#ctrs").hidden=!cs.length;$("#ctrs").innerHTML=cs.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${ctry.has(c)}">${esc(c)} <b>${n(u=>u.country===c)}</b></button>`).join("");
-$("#togs").innerHTML=`<button class="chip" data-t="top" aria-pressed="${onlyTop}">Mon top 15 seulement <b>${order.length}</b></button><button class="chip" data-t="e" aria-pressed="${showE}">Écartées (cours) <b>${S.filter(u=>u.st==="e").length}</b></button><button class="chip" data-t="g" aria-pressed="${showG}">Exclues (géographie) <b>${S.filter(u=>u.st==="g").length}</b></button>`}
+$("#togs").innerHTML=`<button class="chip" data-t="top" aria-pressed="${onlyTop}">Mon top 15 seulement <b>${order.length}</b></button><button class="chip" data-t="e" aria-pressed="${showE}">Écartées (cours) <b>${S.filter(u=>u.st==="e").length}</b></button><button class="chip" data-t="g" aria-pressed="${showG}">Exclues (géographie) <b>${S.filter(u=>u.st==="g").length}</b></button>`;
+$("#sems").innerHTML=[["","Tous les semestres",all.length],["fall","Fall 2027",all.filter(u=>u.fall===true).length],["spring","Spring 2028",all.filter(u=>u.spring===true).length]].map(([k,l,c])=>`<button class="chip" data-s="${k}" aria-pressed="${semF===k}">${l} <b>${c}</b></button>`).join("")}
 function renderList(){const items=(q?S.filter(matchQ):S.filter(u=>visible(u))).sort(sorter);
 $("#lcount").textContent=q?`${items.length} résultat${items.length>1?"s":""}`:`${items.length} école${items.length>1?"s":""} sur la carte`;
+const hid=semF&&!q?S.filter(u=>inBase(u)&&u[semF]==null).length:0;$("#lnote").textContent=hid?`${hid} écoles masquées car leur semestre est inconnu (pas de fiche lue).`:"";$("#lnote").hidden=!hid;
 $("#list").innerHTML=items.length?`<div class="group">${items.map(rowHTML).join("")}</div>`:`<p class="empty">${q?"Aucune école ne correspond.":"Aucune école avec ces filtres."}</p>`}
 $("#exp").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
 if(b.dataset.id){select(b.dataset.id,true);return}
-if(b.dataset.z!==undefined){zone=b.dataset.z||null;ctry.clear()}else if(b.dataset.c){ctry.has(b.dataset.c)?ctry.delete(b.dataset.c):ctry.add(b.dataset.c)}else if(b.dataset.t==="top")onlyTop=!onlyTop;else if(b.dataset.t==="e")showE=!showE;else if(b.dataset.t==="g")showG=!showG;else return;if(zone&&!S.some(u=>inBase(u)&&u.zone===zone)){zone=null;ctry.clear()}
+if(b.dataset.z!==undefined){zone=b.dataset.z||null;ctry.clear()}else if(b.dataset.c){ctry.has(b.dataset.c)?ctry.delete(b.dataset.c):ctry.add(b.dataset.c)}else if(b.dataset.t==="top")onlyTop=!onlyTop;else if(b.dataset.t==="e")showE=!showE;else if(b.dataset.t==="g")showG=!showG;else if(b.dataset.s!==undefined)semF=b.dataset.s;else return;if(zone&&!S.some(u=>inBase(u)&&u.zone===zone)){zone=null;ctry.clear()}
 renderChips();renderList();placeMarks();fitTo(S.filter(u=>visible(u)),true)});
 $("#q").addEventListener("input",e=>{q=e.target.value.trim();$("#qx").hidden=!q;renderList()});
 $("#qx").addEventListener("click",()=>{q="";$("#q").value="";$("#qx").hidden=true;renderList();$("#q").focus()});
@@ -323,7 +328,7 @@ function renderDetail(){const u=byId[sel];if(!u)return;const p=pos(u.id),n=order
 let h=`<div class="dt-top"><button class="back" data-a="back"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>${view==="top15"?"Mon top 15":"Explorer"}</button><button class="xb" data-a="back" aria-label="Fermer">×</button></div>
 <h2>${esc(u.short)}</h2><p class="full">${esc(u.name)}<br>${esc(u.city)}, ${esc(u.country)}</p>${p?`<span class="tag b">N°${p} de ton top 15${p>10?" (réserve)":""}</span>`:""}${u.st==="e"?`<span class="tag">Écartée dans ton comparatif</span>`:u.st==="g"?`<span class="tag">Exclue pour la géographie</span>`:`<span class="tag">${u.rank}${u.rank===1?"re":"e"} sur 31 au score</span>`}
 <div class="acts">${p?`<button class="btn del" data-a="rm">Retirer du top 15</button>`:`<button class="btn pri" data-a="add" ${n>=15?"":""}>Ajouter au top 15${n<15?` (n°${n+1})`:""}</button>`}</div>`;
-if(u.st==="r"){h+=`<div class="strip"><div><span>Score</span><b>${nf(u.score,2)}</b></div><div><span>QS 2027</span><b>${qsNum(u)??"n.c."}</b></div><div><span>Coût / mois</span><b>${u.cAvg?nf(r10(u.cAvg))+" €":"—"}</b></div><div><span>Semestres</span><b>${/uniquement/i.test(u.sem)?"1 seul":"2"}</b></div></div>`;
+if(u.st==="r"){h+=`<div class="strip"><div><span>Score</span><b>${nf(u.score,2)}</b></div><div><span>QS 2027</span><b>${qsNum(u)??"n.c."}</b></div><div><span>Coût / mois</span><b>${u.cAvg?nf(r10(u.cAvg))+" €":"—"}</b></div><div><span>Semestres</span><b>${[u.fall?"Fall":"",u.spring?"Spring":""].filter(Boolean).join(", ")||"—"}</b></div></div>`;
 const w=warningsFor(u);if(w.length)h+=`<div class="warn"><ul>${w.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`}
 else if(u.st==="g")h+=`<div class="warn">${esc(u.raison)}</div><p class="note" style="margin:-4px 4px 14px">Source : ${esc(GEOSRC)}. Vérifie sur Mobility Online qu’elle est ouverte au PGE en 2027-28.</p>`;
 else h+=`<div class="warn">${esc(u.raison)}</div><div class="strip" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><span>QS 2027</span><b>${esc(u.qs||"—")}</b></div><div><span>QS Éco 2026</span><b>${esc(u.qsEco||"—")}</b></div><div><span>Fiche mise à jour</span><b>${esc(u.maj||"—")}</b></div></div>`;
