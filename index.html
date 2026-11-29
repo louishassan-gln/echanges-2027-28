@@ -43,8 +43,29 @@ button,input,select{font:inherit;color:inherit}
 .mcard{background:var(--card);border-radius:18px;padding:20px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .mcard h3{font-size:20px;font-weight:700;margin:0 0 6px}
 .mcard p{margin:0 0 12px;color:var(--sub);font-size:14px}
-.mchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.mchips{display:grid;gap:8px;margin:4px 0 6px}
+.mchips .btn{width:100%;height:50px;border-radius:14px;background:var(--fill);font-size:17px;font-weight:600}
+.mchips .btn.pri{background:var(--blue);color:#fff}
 .mchips .chip{background:var(--fill)}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:6px 14px;position:relative;cursor:pointer}
+.frow+.frow::before{content:"";position:absolute;left:14px;right:0;top:0;border-top:.5px solid var(--sep)}
+.frow>span{display:flex;align-items:center;gap:8px;font-size:15px}
+.frow .ft{display:grid;gap:1px}
+.frow small{color:var(--sub);font-size:12px}
+.frow select{border:0;background:transparent;color:var(--blue);font-size:16px;text-align:right;text-align-last:right;max-width:62%;min-height:44px;cursor:pointer;padding:0}
+.fcount{font-weight:500;color:var(--sub)}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;cursor:pointer;margin:0;transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.sw:checked{background:var(--blue)}
+.sw:checked::after{transform:translateX(20px)}
+.wrow{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;gap:2px 10px;align-items:center;padding:8px 14px;position:relative}
+.wrow+.wrow::before{content:"";position:absolute;left:14px;right:0;top:0;border-top:.5px solid var(--sep)}
+.wrow b{text-align:right;font-variant-numeric:tabular-nums}
+.wrow input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--blue);height:28px}
+.bd.n{background:var(--fill);color:var(--ink)}
+.cbar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin-top:5px}
+.cbar i{display:block;height:100%;border-radius:3px;background:var(--blue)}
+.tb{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--blue);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
 .gpill{display:flex;align-items:center;gap:4px;height:32px;padding:0 10px 0 4px;border:0;border-radius:16px;background:light-dark(#ffffff,#2c2c2e);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.22);font:600 12px Inter,sans-serif;cursor:pointer;white-space:nowrap}
 .gpill.plain{padding-left:6px}
 .gpill .pn{padding:0 4px 0 6px}
@@ -78,7 +99,7 @@ button,input,select{font:inherit;color:inherit}
 h1{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.15;white-space:nowrap}
 .sync{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;margin-top:12px}
-.seg button{flex:1;height:36px;border:0;border-radius:8px;background:transparent;font-weight:600;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button{flex:1;white-space:nowrap;padding:0 6px;height:36px;border:0;border-radius:8px;background:transparent;font-weight:600;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
 .seg button[aria-selected=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .cnt{font-size:12px;font-weight:600;color:#fff;background:var(--blue);border-radius:9px;padding:0 7px;line-height:18px;font-variant-numeric:tabular-nums}
 .sc{flex:1;overflow:auto;padding:4px 16px 28px;overscroll-behavior:contain}
@@ -100,7 +121,7 @@ h1{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.1
 .lg.k{width:18px;height:18px;background:var(--blue);color:#fff;font-size:10px;font-weight:700}
 .lg.r{width:16px;height:16px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .lg.r::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue)}
-.lg.e{width:9px;height:9px;background:var(--grey)}
+.lg.e{width:9px;height:9px;background:var(--red)}
 .lg.g{width:9px;height:9px;background:light-dark(#ff9500,#ff9f0a)}
 .ic .g{width:10px;height:10px;background:light-dark(#ff9500,#ff9f0a)}
 .lh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 4px 6px}
@@ -116,7 +137,7 @@ h1{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.1
 .ic i{display:grid;place-items:center;border-radius:50%}
 .ic .o{width:18px;height:18px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .ic .o::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--blue)}
-.ic .e{width:10px;height:10px;background:var(--grey)}
+.ic .e{width:10px;height:10px;background:var(--red)}
 .tx{flex:1;display:grid}
 .t1{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t2{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -243,6 +264,7 @@ details[open] summary::after{transform:rotate(90deg)}
     <div class="seg" role="tablist" aria-label="Vues">
       <button role="tab" id="tab-explorer" data-v="explorer">Explorer</button>
       <button role="tab" id="tab-top15" data-v="top15">Mon top 15 <span class="cnt" id="cnt">0</span></button>
+      <button role="tab" id="tab-comparer" data-v="comparer">Comparer</button>
     </div>
   </div>
   <div class="sc" id="exp">
@@ -251,17 +273,26 @@ details[open] summary::after{transform:rotate(90deg)}
       <input id="q" type="search" placeholder="École, ville ou pays" autocomplete="off" aria-label="Rechercher une école, une ville ou un pays">
       <button id="qx" aria-label="Effacer la recherche" hidden>×</button>
     </div>
-    <div class="chips" id="zones"></div>
-    <div class="chips" id="ctrs"></div>
-    <div class="chips" id="togs"></div>
-    <div class="chips" id="sems"></div>
-    <div class="legend"><span><i class="lg k">1</i>Mon top 15</span><span><i class="lg r"></i>Retenue (31)</span><span><i class="lg e"></i>Écartée, cours (101)</span><span><i class="lg g"></i>Exclue, géographie (51)</span></div>
+    <div class="sec"><h3>Filtres</h3><div class="group">
+      <label class="frow"><span>Zone</span><select id="fz" aria-label="Zone"></select></label>
+      <label class="frow"><span>Pays</span><select id="fcy" aria-label="Pays"></select></label>
+      <label class="frow"><span>Semestre</span><select id="fs" aria-label="Semestre"></select></label>
+    </div></div>
+    <div class="sec"><h3>Écoles affichées</h3><div class="group">
+      <label class="frow"><span><i class="lg k">1</i>Mon top 15 seulement</span><input type="checkbox" class="sw" id="sw-top"></label>
+      <label class="frow"><span><i class="lg e"></i>Écartées pour les cours <b class="fcount" id="ne"></b></span><input type="checkbox" class="sw" id="sw-e"></label>
+      <label class="frow"><span><i class="lg g"></i>Exclues pour la géographie <b class="fcount" id="ng"></b></span><input type="checkbox" class="sw" id="sw-g"></label>
+    </div><p class="note"><i class="lg r"></i> Les 31 écoles retenues sont toujours affichées.</p></div>
+    <div class="sec"><h3>Carte</h3><div class="group">
+      <label class="frow"><span class="ft">Vue groupée<small>Regroupe les écoles proches quand tu dézoomes</small></span><input type="checkbox" class="sw" id="sw-smart"></label>
+    </div></div>
     <div class="lh"><h2 id="lcount"></h2><select id="sort" aria-label="Trier"><option value="score">Score du comparatif</option><option value="top">Mon top 15</option><option value="qs">Rang QS</option><option value="cost">Coût</option><option value="name">Nom</option></select></div>
     <p class="note" id="lnote" hidden style="margin:-2px 4px 8px"></p>
     <div id="list"></div>
     <p class="foot" id="foot"></p>
   </div>
   <div class="sc" id="t15" hidden></div>
+  <div class="sc" id="cmp" hidden></div>
   <div class="sc dt" id="dt" hidden></div>
 </aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -319,18 +350,21 @@ return re||(a.rank||99)-(b.rank||99)||a.short.localeCompare(b.short,"fr")}
 const icon=u=>{const p=pos(u.id);return p?`<span class="bd${p>10?" res":""}">${p}</span>`:`<span class="ic"><i class="${u.st==="r"?"o":u.st}"></i></span>`};
 const rowHTML=u=>`<button class="row${u.id===sel?" on":""}" data-id="${esc(u.id)}">${icon(u)}<span class="tx"><span class="t1">${esc(u.short)}</span><span class="t2">${esc(u.city)}, ${esc(u.country)}${u.st==="e"?" · écartée (cours)":u.st==="g"?" · exclue (géographie)":""}</span></span><span class="acc">${u.st==="r"?`<b>${nf(u.score,2)}</b>${u.rank}${u.rank===1?"re":"e"} sur 31`:(qsNum(u)?`QS ${qsNum(u)}`:"")}</span></button>`;
 function renderChips(){const all=S.filter(inBase),base=all.filter(semOK);const n=f=>base.filter(f).length;
-$("#zones").innerHTML=`<button class="chip" data-z="" aria-pressed="${!zone}">Toutes <b>${base.length}</b></button>`+ZONES.filter(z=>zone===z||n(u=>u.zone===z)).map(z=>`<button class="chip" data-z="${esc(z)}" aria-pressed="${zone===z}">${esc(z)} <b>${n(u=>u.zone===z)}</b></button>`).join("");
-const cs=zone?[...new Set(S.filter(u=>u.zone===zone).map(u=>u.country))].sort((a,b)=>a.localeCompare(b,"fr")):[];
-$("#ctrs").hidden=!cs.length;$("#ctrs").innerHTML=cs.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${ctry.has(c)}">${esc(c)} <b>${n(u=>u.country===c)}</b></button>`).join("");
-$("#togs").innerHTML=`<button class="chip" data-t="top" aria-pressed="${onlyTop}">Mon top 15 seulement <b>${order.length}</b></button><button class="chip" data-t="e" aria-pressed="${showE}">Écartées (cours) <b>${S.filter(u=>u.st==="e").length}</b></button><button class="chip" data-t="g" aria-pressed="${showG}">Exclues (géographie) <b>${S.filter(u=>u.st==="g").length}</b></button><button class="chip" data-t="smart" aria-pressed="${SMART}">Vue groupée</button>`;
-$("#sems").innerHTML=[["","Tous les semestres",all.length],["fall","Fall 2027",all.filter(u=>u.fall===true).length],["spring","Spring 2028",all.filter(u=>u.spring===true).length]].map(([k,l,c])=>`<button class="chip" data-s="${k}" aria-pressed="${semF===k}">${l} <b>${c}</b></button>`).join("")}
+$("#fz").innerHTML=`<option value="">Toutes (${base.length})</option>`+ZONES.filter(z=>zone===z||n(u=>u.zone===z)).map(z=>`<option value="${esc(z)}"${zone===z?" selected":""}>${esc(z)} (${n(u=>u.zone===z)})</option>`).join("");
+const inZ=base.filter(u=>!zone||u.zone===zone),cs=[...new Set(inZ.map(u=>u.country))].sort((a,b)=>a.localeCompare(b,"fr")),cv=ctry.size===1?[...ctry][0]:"";
+$("#fcy").innerHTML=`<option value="">Tous (${inZ.length})</option>`+cs.map(c=>`<option value="${esc(c)}"${cv===c?" selected":""}>${esc(c)} (${n(u=>u.country===c)})</option>`).join("");
+$("#fs").innerHTML=[["","Tous",all.length],["fall","Fall 2027",all.filter(u=>u.fall===true).length],["spring","Spring 2028",all.filter(u=>u.spring===true).length]].map(([k,l,c])=>`<option value="${k}"${semF===k?" selected":""}>${l} (${c})</option>`).join("");
+$("#sw-top").checked=onlyTop;$("#sw-e").checked=showE;$("#sw-g").checked=showG;$("#sw-smart").checked=SMART;
+$("#ne").textContent=S.filter(u=>u.st==="e").length;$("#ng").textContent=S.filter(u=>u.st==="g").length}
 function renderList(){const items=(q?S.filter(matchQ):S.filter(u=>visible(u))).sort(sorter);
 $("#lcount").textContent=q?`${items.length} résultat${items.length>1?"s":""}`:`${items.length} école${items.length>1?"s":""} sur la carte`;
 const hid=semF&&!q?S.filter(u=>inBase(u)&&u[semF]==null).length:0;$("#lnote").textContent=hid?`${hid} écoles masquées car leur semestre est inconnu (pas de fiche lue).`:"";$("#lnote").hidden=!hid;
 $("#list").innerHTML=items.length?`<div class="group">${items.map(rowHTML).join("")}</div>`:`<p class="empty">${q?"Aucune école ne correspond.":"Aucune école avec ces filtres."}</p>`}
-$("#exp").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-if(b.dataset.id){select(b.dataset.id,true);return}
-if(b.dataset.z!==undefined){zone=b.dataset.z||null;ctry.clear()}else if(b.dataset.c){ctry.has(b.dataset.c)?ctry.delete(b.dataset.c):ctry.add(b.dataset.c)}else if(b.dataset.t==="top")onlyTop=!onlyTop;else if(b.dataset.t==="e")showE=!showE;else if(b.dataset.t==="smart"){SMART=!SMART;try{localStorage.setItem("echanges-smart",SMART?"1":"0")}catch(e){}renderChips();placeMarks();return}else if(b.dataset.t==="g")showG=!showG;else if(b.dataset.s!==undefined)semF=b.dataset.s;else return;if(zone&&!S.some(u=>inBase(u)&&u.zone===zone)){zone=null;ctry.clear()}
+$("#exp").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(b)select(b.dataset.id,true)});
+$("#exp").addEventListener("change",e=>{const t=e.target;
+if(t.id==="fz"){zone=t.value||null;ctry.clear()}else if(t.id==="fcy"){ctry=new Set(t.value?[t.value]:[])}else if(t.id==="fs")semF=t.value;else if(t.id==="sw-top")onlyTop=t.checked;else if(t.id==="sw-e")showE=t.checked;else if(t.id==="sw-g")showG=t.checked;
+else if(t.id==="sw-smart"){SMART=t.checked;try{localStorage.setItem("echanges-smart",SMART?"1":"0")}catch(e){}placeMarks();return}else return;
+if(zone&&!S.some(u=>inBase(u)&&u.zone===zone)){zone=null;ctry.clear()}
 renderChips();renderList();placeMarks();fitTo(S.filter(u=>visible(u)),true)});
 $("#q").addEventListener("input",e=>{q=e.target.value.trim();$("#qx").hidden=!q;renderList()});
 $("#qx").addEventListener("click",()=>{q="";$("#q").value="";$("#qx").hidden=true;renderList();$("#q").focus()});
@@ -345,7 +379,7 @@ function sources(s){const lines=String(s||"").split("\n").map(x=>x.trim()).filte
 function warningsFor(u){const w=[];if(/^oui/i.test(u.double||""))w.push(`Double sélection : ${u.double}`);if(u.exp&&!/^non/i.test(u.exp))w.push(`Expérience pro exigée : ${u.exp}. Joins les justificatifs dès la candidature.`);if(/uniquement/i.test(u.sem||""))w.push(`Un seul semestre possible : ${u.sem}.`);return w}
 function rawBlock(u){return [["Langue et prérequis",u.xLang],["Calendrier",u.xCal],["Cours accessibles",u.xCours],["Coût de la vie",u.xCout],["Alertes détectées",u.alertes]].filter(x=>x[1]).map(([k,v])=>`<div class="raw"><b>${esc(k)}</b>${esc(v)}</div>`).join("")}
 function renderDetail(){const u=byId[sel];if(!u)return;const p=pos(u.id),n=order.length,maxP=p?n:Math.min(n+1,15);
-let h=`<div class="dt-top"><button class="back" data-a="back"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>${view==="top15"?"Mon top 15":"Explorer"}</button><button class="xb" data-a="back" aria-label="Fermer">×</button></div>
+let h=`<div class="dt-top"><button class="back" data-a="back"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>${view==="top15"?"Mon top 15":view==="comparer"?"Comparer":"Explorer"}</button><button class="xb" data-a="back" aria-label="Fermer">×</button></div>
 <h2>${esc(u.short)}</h2><p class="full">${esc(u.name)}<br>${esc(u.city)}, ${esc(u.country)}</p>${p?`<span class="tag b">N°${p} ${esc(rankLabel())}${p>10?" (réserve)":""}</span>`:""}${u.st==="e"?`<span class="tag">Écartée dans ton comparatif</span>`:u.st==="g"?`<span class="tag">Exclue pour la géographie</span>`:`<span class="tag">${u.rank}${u.rank===1?"re":"e"} sur 31 au score</span>`}
 <div class="acts">${p?`<button class="btn del" data-a="rm">Retirer du top 15</button>`:`<button class="btn pri" data-a="add" ${n>=15?"":""}>Ajouter au top 15${n<15?` (n°${n+1})`:""}</button>`}</div>`;
 if(u.st==="r"){h+=`<div class="strip"><div><span>Score</span><b>${nf(u.score,2)}</b></div><div><span>QS 2027</span><b>${qsNum(u)??"n.c."}</b></div><div><span>Coût / mois</span><b>${u.cAvg?nf(r10(u.cAvg))+" €":"—"}</b></div><div><span>Semestres</span><b>${[u.fall?"Fall":"",u.spring?"Spring":""].filter(Boolean).join(", ")||"—"}</b></div></div>`;
@@ -383,10 +417,11 @@ h+=shareCard();$("#t15").innerHTML=h}
 $("#t15").addEventListener("click",async e=>{const t=e.target.closest("[data-open],button");if(!t)return;
 if(t.dataset.open){select(t.dataset.open,true);return}
 if(t.dataset.rm){removeR(t.dataset.rm);return}
-if(t.dataset.v15!==undefined){cur=t.dataset.v15;if(cur!=="g"&&PROPS[cur]){seen[cur]=PROPS[cur].maj;saveSeen()}syncOrder();renderAll();if(order.length)fitTo(order.map(id=>byId[id]),true);return}
+if(false){if(cur!=="g"&&PROPS[cur]){seen[cur]=PROPS[cur].maj;saveSeen()}syncOrder();renderAll();if(order.length)fitTo(order.map(id=>byId[id]),true);return}
 const a=t.dataset.a;if(a==="force"){applyToGeneral();return}if(a==="restore"){restorePrev();return}if(a==="delmine"){deleteMine();return}if(a==="copymine"){commitShared(order.slice(),"");return}if(a==="who"){askProfile(null);return}if(a==="link"){createLink();return}if(a==="share"){copyText(shareLink(),"#linkbox");return}if(a==="unsync"){FS=null;cur="g";started=false;clearInterval(pollT);try{localStorage.removeItem(SYNCK)}catch(e){}history.replaceState(null,"",location.pathname+location.hash);setSync("local");renderTop();toast("Synchronisation arrêtée sur cet appareil",false);return}if(a==="undo")undo();else if(a==="preset")commit(PRESET.slice(),"Présélection rétablie");
 else if(a==="copy"){const txt="Mon top 15 – échanges emlyon 2027-28\n"+order.map((id,i)=>{const u=byId[id];return `${i+1}. ${u.name} (${u.city}, ${u.country})${u.st==="r"?` – score ${nf(u.score,2)}`:""}${i===9?"\n--- réserve ---":""}`}).join("\n");
 try{await navigator.clipboard.writeText(txt);toast("Liste copiée",false)}catch(err){const b=$("#copybox");b.hidden=false;b.value=txt;b.focus();b.select();toast("Sélectionne le texte pour le copier",false)}}});
+$("#t15").addEventListener("change",e=>{if(e.target.id!=="vsel")return;cur=e.target.value;if(cur!=="g"&&PROPS[cur]){seen[cur]=PROPS[cur].maj;saveSeen()}syncOrder();renderAll();if(order.length)fitTo(order.map(id=>byId[id]),true)});
 $("#t15").addEventListener("keydown",e=>{const hd=e.target.closest(".hd");if(!hd)return;const i=+hd.dataset.i;if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();moveR(i,i+(e.key==="ArrowUp"?-1:1));requestAnimationFrame(()=>{const n=document.querySelector(`.hd[data-i="${Math.max(0,Math.min(order.length-1,i+(e.key==="ArrowUp"?-1:1)))}"]`);if(n)n.focus()})}});
 let dg=null;
 $("#t15").addEventListener("pointerdown",e=>{const hd=e.target.closest(".hd");if(!hd)return;e.preventDefault();const rows=[...document.querySelectorAll("#tlist .trow")];const i=+hd.dataset.i;const row=rows[i];hd.setPointerCapture(e.pointerId);dg={i,to:i,y:e.clientY,rows,row,h:row.offsetHeight,id:e.pointerId,sc:$("#t15")};row.classList.add("drag");rows.forEach(r=>r!==row&&r.classList.add("mv"))});
@@ -396,16 +431,45 @@ const sr=dg.sc.getBoundingClientRect();if(e.clientY<sr.top+40)dg.sc.scrollTop-=8
 const endDrag=e=>{if(!dg||e.pointerId!==dg.id)return;const{i,to}=dg;dg.rows.forEach(r=>{r.style.transform="";r.classList.remove("mv","drag")});dg=null;if(i!==to)moveR(i,to)};
 $("#t15").addEventListener("pointerup",endDrag);$("#t15").addEventListener("pointercancel",endDrag);
 
+
+/* ---------- onglet Comparer : classement objectif selon des critères ---------- */
+const CRIT=[["custom","Score pondéré"],["nMat","Pertinence des cours"],["nPrest","Prestige"],["cost","Coût de la vie (moins cher d’abord)"],["nDates","Dates et calendrier"],["nRisk","Risque et éligibilité"],["nGeo","Géographie (tes priorités)"],["qs","Classement QS mondial"],["qsEco","QS Économie et économétrie"]];
+const WK=[["nMat","Pertinence des cours"],["nPrest","Prestige"],["nCost","Coût de la vie"],["nDates","Dates"],["nRisk","Risque et éligibilité"],["nGeo","Géographie"]];
+const W0={nMat:55,nPrest:30,nCost:0,nDates:7.5,nRisk:7.5,nGeo:0};
+let crit="custom",W={...W0};try{const w=JSON.parse(localStorage.getItem("echanges-poids")||"null");if(w)W={...W0,...w}}catch(e){}
+const firstInt=s=>{const m=String(s||"").match(/^\d+/);return m?+m[0]:null};
+function cmpRows(){const R=S.filter(u=>u.st==="r"),tw=WK.reduce((a,[k])=>a+(+W[k]||0),0)||1;
+const val=u=>crit==="custom"?WK.reduce((a,[k])=>a+(+W[k]||0)*(u[k]||0),0)/tw:crit==="cost"?u.cAvg:crit==="qs"?firstInt(u.qs):crit==="qsEco"?firstInt(u.qsEco):u[crit];
+const asc=crit==="cost"||crit==="qs"||crit==="qsEco";
+const rows=R.map(u=>({u,v:val(u)})).sort((a,b)=>{const av=a.v,bv=b.v;if(av==null&&bv==null)return a.u.rank-b.u.rank;if(av==null)return 1;if(bv==null)return -1;return(asc?av-bv:bv-av)||a.u.rank-b.u.rank});
+const vs=rows.map(r=>r.v).filter(v=>v!=null),mx=Math.max(...vs),mn=Math.min(...vs);
+const fmt=v=>v==null?"n.c.":crit==="cost"?nf(r10(v))+" €":crit==="qs"||crit==="qsEco"?"n°"+v:nf(v,crit==="custom"?2:1);
+const pct=v=>v==null?0:asc?(mn/v)*100:(v/(crit==="custom"?5:5))*100;
+return`<div class="group">${rows.map((r,i)=>{const p=pos(r.u.id);return`<button class="row" data-id="${esc(r.u.id)}"><span class="bd n">${i+1}</span><span class="tx"><span class="t1">${esc(r.u.short)}${p?`<span class="tb">n°${p}</span>`:""}</span><span class="t2">${esc(r.u.city)}, ${esc(r.u.country)}</span><span class="cbar"><i style="width:${Math.max(3,Math.min(100,pct(r.v)))}%"></i></span></span><span class="acc"><b>${fmt(r.v)}</b>${crit==="cost"?"par mois":crit==="custom"?"sur 5":crit.startsWith("qs")?"":"sur 5"}</span></button>`}).join("")}</div>`}
+function weightsHTML(){const tw=WK.reduce((a,[k])=>a+(+W[k]||0),0)||1;return WK.map(([k,l])=>`<label class="wrow" for="w-${k}"><span>${esc(l)}</span><b id="wv-${k}">${Math.round((+W[k]||0)/tw*100)} %</b><input type="range" id="w-${k}" data-w="${k}" min="0" max="100" step="2.5" value="${+W[k]||0}"></label>`).join("")}
+function renderCmp(){const el=$("#cmp");if(!el)return;if(el.dataset.built!=="1"){el.dataset.built="1";
+el.innerHTML=`<div class="sum" style="margin-top:8px"><b style="font-size:24px">Classer les écoles</b></div><p class="sumt">Les 31 écoles retenues, classées selon le critère choisi. Les notes (0 à 5) viennent de ton comparatif.</p>
+<div class="sec"><div class="group"><label class="frow"><span>Trier par</span><select id="ck" aria-label="Critère de tri">${CRIT.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join("")}</select></label></div></div>
+<div class="sec" id="wsec"><h3>Poids des critères</h3><div class="group" id="wbox"></div><div class="tacts" style="margin-top:8px"><button class="pill" data-a="w0">Poids du comparatif</button><button class="pill" data-a="wc">Cours d’abord</button><button class="pill" data-a="wp">Prestige d’abord</button><button class="pill" data-a="wb">Budget serré</button></div></div>
+<div class="sec"><h3 id="ctitle"></h3><div id="clist"></div></div>`}
+$("#ck").value=crit;$("#wsec").hidden=crit!=="custom";if(crit==="custom"&&!$("#wbox").contains(document.activeElement))$("#wbox").innerHTML=weightsHTML();
+$("#ctitle").textContent=CRIT.find(c=>c[0]===crit)[1];$("#clist").innerHTML=cmpRows()}
+function saveW(){try{localStorage.setItem("echanges-poids",JSON.stringify(W))}catch(e){}}
+$("#cmp").addEventListener("change",e=>{if(e.target.id==="ck"){crit=e.target.value;renderCmp()}});
+$("#cmp").addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.w;if(!k)return;W[k]=+e.target.value;saveW();const tw=WK.reduce((a,[x])=>a+(+W[x]||0),0)||1;WK.forEach(([x])=>{const o=$("#wv-"+x);if(o)o.textContent=Math.round((+W[x]||0)/tw*100)+" %"});$("#clist").innerHTML=cmpRows()});
+$("#cmp").addEventListener("click",e=>{const r=e.target.closest("button[data-id]");if(r){select(r.dataset.id,true);return}const b=e.target.closest("button[data-a]");if(!b)return;
+const P={w0:W0,wc:{nMat:70,nPrest:20,nCost:0,nDates:5,nRisk:5,nGeo:0},wp:{nMat:30,nPrest:60,nCost:0,nDates:5,nRisk:5,nGeo:0},wb:{nMat:40,nPrest:20,nCost:30,nDates:5,nRisk:5,nGeo:0}}[b.dataset.a];if(!P)return;W={...P};saveW();$("#wbox").innerHTML=weightsHTML();$("#clist").innerHTML=cmpRows()});
+
 /* ---------- views & selection ---------- */
-function showPane(){const d=!!sel;$("#exp").hidden=d||view!=="explorer";$("#t15").hidden=d||view!=="top15";$("#dt").hidden=!d;
-$("#tab-explorer").setAttribute("aria-selected",view==="explorer");$("#tab-top15").setAttribute("aria-selected",view==="top15")}
-function route(){const prev=view;view=location.hash==="#top15"?"top15":"explorer";sel=null;showPane();placeMarks();if(view==="top15"&&prev!=="top15"&&order.length)fitTo(order.map(id=>byId[id]),true)}
+function showPane(){const d=!!sel;$("#exp").hidden=d||view!=="explorer";$("#t15").hidden=d||view!=="top15";$("#cmp").hidden=d||view!=="comparer";$("#dt").hidden=!d;
+["explorer","top15","comparer"].forEach(v=>$("#tab-"+v).setAttribute("aria-selected",view===v))}
+function route(){const prev=view;view=location.hash==="#top15"?"top15":location.hash==="#comparer"?"comparer":"explorer";sel=null;showPane();placeMarks();if(view==="top15"&&prev!=="top15"&&order.length)fitTo(order.map(id=>byId[id]),true)}
 addEventListener("hashchange",route);
 $("#sh").addEventListener("click",e=>{if(supClick)return;const b=e.target.closest("[data-v]");if(!b)return;const v=b.dataset.v;if(location.hash!=="#"+v)location.hash="#"+v;else{sel=null;showPane();placeMarks()}if(mq.matches&&sheetH<snaps()[1]-10)setSheet(snaps()[1],true)});
 function select(id,fly){sel=id;renderDetail();showPane();$("#dt").scrollTop=0;renderList();placeMarks();if(mq.matches&&sheetH<snaps()[1]-10)setSheet(snaps()[1],true);requestAnimationFrame(()=>focusOn(id,fly))}
 function closeDetail(){sel=null;showPane();renderList();placeMarks()}
 addEventListener("keydown",e=>{if(e.key==="Escape"&&sel)closeDetail()});
-function renderAll(){$("#cnt").textContent=order.length;renderChips();renderList();renderTop();if(sel)renderDetail();placeMarks()}
+function renderAll(){$("#cnt").textContent=order.length;renderChips();renderList();renderTop();renderCmp();if(sel)renderDetail();placeMarks()}
 
 /* ---------- bottom sheet (phone) ---------- */
 let sheetH=0,drag=null,supClick=false;
@@ -463,7 +527,7 @@ function glLayers(){const m=GL,d=fc();["ecoles","ecolesT"].forEach(n=>{if(!m.get
 const D=isDark(),B=D?"#0a84ff":"#007aff",INK=D?"#f2f2f7":"#1c1c1e",HALO=D?"#1c1c1e":"#ffffff",FB=[curLocal?"Noto Sans Medium":"Noto Sans Bold"],FN=[curLocal?"Noto Sans Medium":"Noto Sans Regular"],nS=["all",["!",["get","s"]],["!",["get","cl"]]];
 const add=o=>{if(!m.getLayer(o.id))m.addLayer(Object.assign({source:"ecoles"},o))};
 const fE=["all",["==",["get","st"],"e"],["==",["get","p"],0],nS],fG=["all",["==",["get","st"],"g"],["==",["get","p"],0],nS],fEG=["all",["in",["get","st"],["literal",["e","g"]]],["==",["get","p"],0],nS],fR=["all",["==",["get","st"],"r"],["==",["get","p"],0],nS],fK=["all",[">",["get","p"],0],nS];
-add({id:"x-ec",type:"circle",filter:fE,paint:{"circle-radius":["interpolate",["linear"],["zoom"],1,3.2,7,5.5],"circle-color":"#8e8e93","circle-stroke-color":"#ffffff","circle-stroke-width":1.5}});
+add({id:"x-ec",type:"circle",filter:fE,paint:{"circle-radius":["interpolate",["linear"],["zoom"],1,3.2,7,5.5],"circle-color":D?"#ff453a":"#ff3b30","circle-stroke-color":"#ffffff","circle-stroke-width":1.5}});
 add({id:"x-eg",type:"circle",filter:fG,paint:{"circle-radius":["interpolate",["linear"],["zoom"],1,3.4,7,5.5],"circle-color":D?"#ff9f0a":"#ff9500","circle-stroke-color":"#ffffff","circle-stroke-width":1.5}});
 add({id:"x-ro",type:"circle",filter:fR,paint:{"circle-radius":["interpolate",["linear"],["zoom"],1,7.5,8,10],"circle-color":"#ffffff","circle-stroke-color":"rgba(0,0,0,0.22)","circle-stroke-width":1}});
 add({id:"x-ri",type:"circle",filter:fR,paint:{"circle-radius":["interpolate",["linear"],["zoom"],1,3.6,8,5],"circle-color":B}});
@@ -483,7 +547,7 @@ async function initGL(){if(!window.maplibregl){$("#loading").textContent="La car
 let st;try{st=await styleFor(isDark())}catch(e){$("#loading").textContent="La carte n’a pas pu se charger. La liste reste utilisable.";return}
 let m;try{m=new maplibregl.Map({container:"gl",style:st,center:[40,30],zoom:1.3,minZoom:.3,maxZoom:18,renderWorldCopies:true,dragRotate:false,pitchWithRotate:false,touchPitch:false,attributionControl:false,fadeDuration:120,maxPitch:0})}catch(e){$("#loading").textContent="Ce navigateur ne peut pas afficher la carte (WebGL indisponible). La liste reste utilisable.";return}
 GL=m;m.touchZoomRotate.disableRotation();if(m.keyboard&&m.keyboard.disableRotation)m.keyboard.disableRotation();
-m.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:curLocal?"Fond : Natural Earth":undefined}),mq.matches?"top-left":"bottom-right");
+$("#attr").textContent=curLocal?"Fond de carte : Natural Earth.":"Carte : © OpenFreeMap, © OpenMapTiles, © OpenStreetMap.";
 m.on("style.load",()=>{glLayers();glRefresh()});m.on("moveend",regroup);
 const near=e=>{const ls=HIT.filter(l=>m.getLayer(l));if(!ls.length)return null;const r=mq.matches?14:8,f=m.queryRenderedFeatures([[e.point.x-r,e.point.y-r],[e.point.x+r,e.point.y+r]],{layers:ls});if(!f.length)return null;f.sort((a,b)=>a.properties.k-b.properties.k);return f[0]};
 m.on("click",e=>{const f=near(e);if(f){select(f.properties.id,false);return}if(sel&&!mq.matches)closeDetail()});
@@ -559,14 +623,15 @@ if(changed){syncOrder();renderAll()}if(msgs.length)toast(msgs.join(". "),false);
 async function fsStart(){setSync("wait");try{const g=await getDoc("g");if(g){G=clean(g.list);docMaj.g=g.maj}else{G=order.slice();await putDoc("g",G)}cur="g";await pollAll();started=true;syncOrder();renderAll();setSync("shared")}catch(e){setSync("offline")}
 clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden)pollAll()},15000)}
 addEventListener("focus",()=>{if(started)pollAll()});document.addEventListener("visibilitychange",()=>{if(!document.hidden&&started)pollAll()});
+const PROFILS=["Famille","LH","Papa"];
 function askProfile(cb){const old=$("#modal");if(old)old.remove();const m=document.createElement("div");m.id="modal";m.className="modal";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-labelledby","mt");
-m.innerHTML=`<div class="mcard"><h3 id="mt">Qui es-tu ?</h3><p>Tes modifications seront enregistrées dans une proposition à ton nom. Le classement général ne change que si quelqu’un l’applique.</p>${PROF.length?`<div class="mchips">${PROF.map(n=>`<button class="chip" data-me="${esc(n)}">${esc(n)}</button>`).join("")}</div>`:""}<label class="fl" for="mn">${PROF.length?"Ou un nouveau profil":"Ton prénom"}</label><input class="fi" id="mn" maxlength="30" autocomplete="given-name" placeholder="Prénom"><div class="acts"><button class="btn" data-mx>Annuler</button><button class="btn pri" data-mok>Continuer</button></div></div>`;
-document.body.appendChild(m);const done=n=>{n=String(n||"").trim().replace(/\s+/g," ").slice(0,30);if(!n){$("#mn").focus();return}ME=n;try{localStorage.setItem(MEK,n)}catch(e){}addProfile(n);m.remove();renderTop();if(cb)cb()};
-m.addEventListener("click",e=>{const b=e.target.closest("button");if(e.target===m||(b&&b.hasAttribute("data-mx"))){m.remove();return}if(!b)return;if(b.dataset.me)done(b.dataset.me);else if(b.hasAttribute("data-mok"))done($("#mn").value)});
-m.addEventListener("keydown",e=>{if(e.key==="Escape")m.remove();if(e.key==="Enter"&&e.target.id==="mn")done(e.target.value)});setTimeout(()=>$("#mn").focus(),30)}
+m.innerHTML=`<div class="mcard"><h3 id="mt">Qui modifie ?</h3><p>Tes changements vont dans la proposition de ce profil. Le classement général ne change que si quelqu’un l’applique.</p><div class="mchips">${PROFILS.map(n=>`<button class="btn${n===ME?" pri":""}" data-me="${esc(n)}">${esc(n)}</button>`).join("")}</div><div class="acts"><button class="btn" data-mx>Annuler</button></div></div>`;
+document.body.appendChild(m);const done=n=>{ME=n;try{localStorage.setItem(MEK,n)}catch(e){}addProfile(n);m.remove();renderTop();if(cb)cb()};
+m.addEventListener("click",e=>{const b=e.target.closest("button");if(e.target===m||(b&&b.hasAttribute("data-mx"))){m.remove();return}if(b&&b.dataset.me)done(b.dataset.me)});
+m.addEventListener("keydown",e=>{if(e.key==="Escape")m.remove()});setTimeout(()=>{const f=m.querySelector("[data-me]");if(f)f.focus()},30)}
 function fmtDate(iso){try{return new Date(iso).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return""}}
-function rankViews(){if(!FS)return"";const names=PROF.filter(hasProp);const chip=(k,label,dot)=>`<button class="chip" data-v15="${esc(k)}" aria-pressed="${cur===k}">${esc(label)}${dot?'<i class="dot" aria-label="nouveau"></i>':""}</button>`;
-let h=`<div class="chips views">${chip("g","Classement général")}${names.map(n=>chip(n,n===ME?"Ma proposition":"Proposition de "+n,n!==ME&&cur!==n&&PROPS[n].maj>(seen[n]||""))).join("")}</div>`;
+function rankViews(){if(!FS)return"";const names=PROF.filter(hasProp);
+let h=`<div class="sec" style="margin-top:6px"><div class="group"><label class="frow"><span>Classement affiché</span><select id="vsel" aria-label="Classement affiché"><option value="g"${cur==="g"?" selected":""}>Général</option>${names.map(n=>`<option value="${esc(n)}"${cur===n?" selected":""}>${esc(n===ME?"Ma proposition ("+n+")":"Proposition de "+n)}${n!==ME&&cur!==n&&PROPS[n].maj>(seen[n]||"")?" • nouveau":""}</option>`).join("")}</select></label></div></div>`;
 if(cur==="g")h+=`<p class="sumt">Classement général. Si tu le modifies, tes changements vont dans ${ME?"ta proposition":"une proposition à ton nom"} : le général ne bouge pas.</p>${PREV.length?`<div class="tacts"><button class="pill" data-a="restore">Restaurer le général précédent</button></div>`:""}`;
 else{const p=PROPS[cur],added=order.filter(id=>!G.includes(id)).length,removed=G.filter(id=>!order.includes(id)),moved=order.filter((id,i)=>G.includes(id)&&G.indexOf(id)!==i).length;
 h+=`<p class="sumt">${cur===ME?"Ta proposition":"Proposition de "+esc(cur)}${p&&p.maj?`, modifiée le ${esc(fmtDate(p.maj))}`:""}. Par rapport au général : ${moved} déplacée${moved>1?"s":""}, ${added} ajoutée${added>1?"s":""}, ${removed.length} retirée${removed.length>1?"s":""}${removed.length?` (${removed.map(id=>esc(byId[id].short)).join(", ")})`:""}.${cur===ME?"":" Si tu la modifies, une copie va dans ta proposition."}</p>
@@ -587,7 +652,7 @@ try{localStorage.setItem(SYNCK,JSON.stringify(FS))}catch(e){}history.replaceStat
 /* ---------- boot ---------- */
 const J=u=>fetch(u).then(r=>r.ok?r.json():Promise.reject(new Error(u)));
 async function boot(data){S=data.schools;S.forEach(u=>byId[u.id]=u);PRESET=clean(data.preset);COURS=data.cours||{};VERSION=data.version||"";GEOSRC=data.geoSource||"";
-readShare();order=loadLocal()||PRESET.slice();$("#foot").innerHTML=`Données : ${esc(VERSION)}. 132 partenaires lus, 31 retenus et notés. 51 partenaires hors zone (Afrique, Amérique du Sud, Inde, Thaïlande) ajoutés depuis la page des partenariats d’emlyon, sans note. Rangs QS : World University Rankings 2027 et QS by Subject 2026. Coûts convertis au taux BCE du 27/11/2026.`;
+readShare();order=loadLocal()||PRESET.slice();$("#foot").innerHTML=`Données : ${esc(VERSION)}. 132 partenaires lus, 31 retenus et notés. 51 partenaires hors zone (Afrique, Amérique du Sud, Inde, Thaïlande) ajoutés depuis la page des partenariats d’emlyon, sans note. Rangs QS : World University Rankings 2027 et QS by Subject 2026. Coûts convertis au taux BCE du 27/11/2026. <span id="attr"></span>`;
 if(mq.matches)setSheet(snaps()[1],false);
 renderAll();route();if(FS)fsStart();else initDb();
 initGL()}
