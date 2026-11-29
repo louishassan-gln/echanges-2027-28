@@ -31,6 +31,12 @@ button,input,select{font:inherit;color:inherit}
 .maplibregl-map{font:12px Inter,sans-serif}
 .maplibregl-ctrl-attrib{background:var(--glass)!important;color:var(--sub)}
 .maplibregl-ctrl-attrib a{color:var(--sub)}
+.gpill{display:flex;align-items:center;gap:4px;height:32px;padding:0 10px 0 4px;border:0;border-radius:16px;background:light-dark(#ffffff,#2c2c2e);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.22);font:600 12px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.gpill.plain{padding-left:6px}
+.gpill .pn{padding:0 4px 0 6px}
+.gpill .pb{width:24px;height:24px;border-radius:12px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.gpill .pb.res{background:var(--grey)}
+.gpill .po{color:var(--sub);padding:0 2px}
 .glpin{cursor:default;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
 .ctry text{font:500 11.5px Inter,sans-serif;fill:light-dark(#8d877d,#8e8e93);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--land);stroke-width:3px;stroke-linejoin:round;letter-spacing:.02em}
 .ctry text.cb{font-size:13px;font-weight:600}
@@ -302,7 +308,7 @@ function renderChips(){const all=S.filter(inBase),base=all.filter(semOK);const n
 $("#zones").innerHTML=`<button class="chip" data-z="" aria-pressed="${!zone}">Toutes <b>${base.length}</b></button>`+ZONES.filter(z=>zone===z||n(u=>u.zone===z)).map(z=>`<button class="chip" data-z="${esc(z)}" aria-pressed="${zone===z}">${esc(z)} <b>${n(u=>u.zone===z)}</b></button>`).join("");
 const cs=zone?[...new Set(S.filter(u=>u.zone===zone).map(u=>u.country))].sort((a,b)=>a.localeCompare(b,"fr")):[];
 $("#ctrs").hidden=!cs.length;$("#ctrs").innerHTML=cs.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${ctry.has(c)}">${esc(c)} <b>${n(u=>u.country===c)}</b></button>`).join("");
-$("#togs").innerHTML=`<button class="chip" data-t="top" aria-pressed="${onlyTop}">Mon top 15 seulement <b>${order.length}</b></button><button class="chip" data-t="e" aria-pressed="${showE}">Écartées (cours) <b>${S.filter(u=>u.st==="e").length}</b></button><button class="chip" data-t="g" aria-pressed="${showG}">Exclues (géographie) <b>${S.filter(u=>u.st==="g").length}</b></button>`;
+$("#togs").innerHTML=`<button class="chip" data-t="top" aria-pressed="${onlyTop}">Mon top 15 seulement <b>${order.length}</b></button><button class="chip" data-t="e" aria-pressed="${showE}">Écartées (cours) <b>${S.filter(u=>u.st==="e").length}</b></button><button class="chip" data-t="g" aria-pressed="${showG}">Exclues (géographie) <b>${S.filter(u=>u.st==="g").length}</b></button><button class="chip" data-t="smart" aria-pressed="${SMART}">Vue groupée</button>`;
 $("#sems").innerHTML=[["","Tous les semestres",all.length],["fall","Fall 2027",all.filter(u=>u.fall===true).length],["spring","Spring 2028",all.filter(u=>u.spring===true).length]].map(([k,l,c])=>`<button class="chip" data-s="${k}" aria-pressed="${semF===k}">${l} <b>${c}</b></button>`).join("")}
 function renderList(){const items=(q?S.filter(matchQ):S.filter(u=>visible(u))).sort(sorter);
 $("#lcount").textContent=q?`${items.length} résultat${items.length>1?"s":""}`:`${items.length} école${items.length>1?"s":""} sur la carte`;
@@ -310,7 +316,7 @@ const hid=semF&&!q?S.filter(u=>inBase(u)&&u[semF]==null).length:0;$("#lnote").te
 $("#list").innerHTML=items.length?`<div class="group">${items.map(rowHTML).join("")}</div>`:`<p class="empty">${q?"Aucune école ne correspond.":"Aucune école avec ces filtres."}</p>`}
 $("#exp").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
 if(b.dataset.id){select(b.dataset.id,true);return}
-if(b.dataset.z!==undefined){zone=b.dataset.z||null;ctry.clear()}else if(b.dataset.c){ctry.has(b.dataset.c)?ctry.delete(b.dataset.c):ctry.add(b.dataset.c)}else if(b.dataset.t==="top")onlyTop=!onlyTop;else if(b.dataset.t==="e")showE=!showE;else if(b.dataset.t==="g")showG=!showG;else if(b.dataset.s!==undefined)semF=b.dataset.s;else return;if(zone&&!S.some(u=>inBase(u)&&u.zone===zone)){zone=null;ctry.clear()}
+if(b.dataset.z!==undefined){zone=b.dataset.z||null;ctry.clear()}else if(b.dataset.c){ctry.has(b.dataset.c)?ctry.delete(b.dataset.c):ctry.add(b.dataset.c)}else if(b.dataset.t==="top")onlyTop=!onlyTop;else if(b.dataset.t==="e")showE=!showE;else if(b.dataset.t==="smart"){SMART=!SMART;try{localStorage.setItem("echanges-smart",SMART?"1":"0")}catch(e){}renderChips();placeMarks();return}else if(b.dataset.t==="g")showG=!showG;else if(b.dataset.s!==undefined)semF=b.dataset.s;else return;if(zone&&!S.some(u=>inBase(u)&&u.zone===zone)){zone=null;ctry.clear()}
 renderChips();renderList();placeMarks();fitTo(S.filter(u=>visible(u)),true)});
 $("#q").addEventListener("input",e=>{q=e.target.value.trim();$("#qx").hidden=!q;renderList()});
 $("#qx").addEventListener("click",()=>{q="";$("#q").value="";$("#qx").hidden=true;renderList();$("#q").focus()});
@@ -434,9 +440,9 @@ return{version:8,glyphs:"glyphs://{fontstack}/{range}",sources:{c:{type:"geojson
 async function styleFor(dark){const r=await remoteStyle(dark);if(r){curLocal=false;return r}await loadOffline();curLocal=true;return localStyle(dark)}
 async function restyle(){if(!GL)return;const st=await styleFor(isDark());GL.setStyle(st,{diff:false})}
 const HIT=["x-ec","x-eg","x-ro","x-ri","x-rk","x-rkn"];
-const fc=()=>({type:"FeatureCollection",features:S.filter(u=>visible(u)).map(u=>{const p=pos(u.id),s=u.id===sel;return{type:"Feature",geometry:{type:"Point",coordinates:[u.lng,u.lat]},properties:{id:u.id,st:u.st,p,s,short:u.short,k:s?0:p?p:u.st==="r"?20+(u.rank||0):u.st==="e"?200:300}}})});
+const fc=()=>({type:"FeatureCollection",features:S.filter(u=>visible(u)).map(u=>{const p=pos(u.id),s=u.id===sel;return{type:"Feature",geometry:{type:"Point",coordinates:[u.lng,u.lat]},properties:{id:u.id,st:u.st,p,s,cl:grouped.has(u.id),short:u.short,k:s?0:p?p:u.st==="r"?20+(u.rank||0):u.st==="e"?200:300}}})});
 function glLayers(){const m=GL,d=fc();["ecoles","ecolesT"].forEach(n=>{if(!m.getSource(n))m.addSource(n,{type:"geojson",data:d})});
-const D=isDark(),B=D?"#0a84ff":"#007aff",INK=D?"#f2f2f7":"#1c1c1e",HALO=D?"#1c1c1e":"#ffffff",FB=[curLocal?"Noto Sans Medium":"Noto Sans Bold"],FN=[curLocal?"Noto Sans Medium":"Noto Sans Regular"],nS=["!",["get","s"]];
+const D=isDark(),B=D?"#0a84ff":"#007aff",INK=D?"#f2f2f7":"#1c1c1e",HALO=D?"#1c1c1e":"#ffffff",FB=[curLocal?"Noto Sans Medium":"Noto Sans Bold"],FN=[curLocal?"Noto Sans Medium":"Noto Sans Regular"],nS=["all",["!",["get","s"]],["!",["get","cl"]]];
 const add=o=>{if(!m.getLayer(o.id))m.addLayer(Object.assign({source:"ecoles"},o))};
 const fE=["all",["==",["get","st"],"e"],["==",["get","p"],0],nS],fG=["all",["==",["get","st"],"g"],["==",["get","p"],0],nS],fEG=["all",["in",["get","st"],["literal",["e","g"]]],["==",["get","p"],0],nS],fR=["all",["==",["get","st"],"r"],["==",["get","p"],0],nS],fK=["all",[">",["get","p"],0],nS];
 add({id:"x-ec",type:"circle",filter:fE,paint:{"circle-radius":["interpolate",["linear"],["zoom"],1,3.2,7,5.5],"circle-color":"#8e8e93","circle-stroke-color":"#ffffff","circle-stroke-width":1.5}});
@@ -449,7 +455,7 @@ add({id:"x-labe",source:"ecolesT",type:"symbol",minzoom:5,filter:fEG,layout:{"te
 add({id:"x-lab",source:"ecolesT",type:"symbol",filter:["all",["any",["==",["get","st"],"r"],[">",["get","p"],0]],nS],layout:{"text-field":["get","short"],"text-font":FB,"text-size":12.5,"text-variable-anchor":["left","right","top","bottom"],"text-radial-offset":1.15,"text-justify":"auto","symbol-sort-key":["get","k"],"text-padding":3},paint:{"text-color":INK,"text-halo-color":HALO,"text-halo-width":1.8}});
 add({id:"x-labs",source:"ecolesT",type:"symbol",filter:["get","s"],layout:{"text-field":["get","short"],"text-font":FB,"text-size":14,"text-anchor":"top","text-offset":[0,.5],"text-allow-overlap":true},paint:{"text-color":INK,"text-halo-color":HALO,"text-halo-width":2}})}
 function pinEl(p){const d=document.createElement("div");d.className="glpin";d.innerHTML=`<svg width="34" height="44" viewBox="-17 -42 34 44" aria-hidden="true"><ellipse rx="5" ry="2" fill="rgba(0,0,0,.25)"/><path d="M0 0C-3-8-15-14-15-27a15 15 0 1 1 30 0C15-14 3-8 0 0z" fill="${isDark()?"#ff453a":"#ff3b30"}" stroke="#fff" stroke-width="1.5"/>${p?`<text y="-27" fill="#fff" font-family="Inter,sans-serif" font-weight="700" font-size="12" text-anchor="middle" dominant-baseline="central">${p}</text>`:`<circle cy="-27" r="5" fill="#fff"/>`}</svg>`;return d}
-function glRefresh(){if(!GL)return;const d=fc();["ecoles","ecolesT"].forEach(n=>{const s=GL.getSource(n);if(s)s.setData(d)});if(pinM){pinM.remove();pinM=null}if(sel&&byId[sel]){const u=byId[sel];pinM=new maplibregl.Marker({element:pinEl(pos(sel)),anchor:"bottom",offset:[0,2]}).setLngLat([u.lng,u.lat]).addTo(GL)}}
+function glRefresh(){if(!GL)return;setSrc();if(pinM){pinM.remove();pinM=null}if(sel&&byId[sel]){const u=byId[sel];pinM=new maplibregl.Marker({element:pinEl(pos(sel)),anchor:"bottom",offset:[0,2]}).setLngLat([u.lng,u.lat]).addTo(GL)}regroup()}
 function glFit(list,anim){if(!GL||!list.length)return;const L=list.map(u=>u.lng).sort((a,b)=>a-b);let gap=L[0]+360-L[L.length-1],start=L[0];for(let i=1;i<L.length;i++)if(L[i]-L[i-1]>gap){gap=L[i]-L[i-1];start=L[i]}
 const lg=list.map(u=>u.lng<start?u.lng+360:u.lng),la=list.map(u=>u.lat);try{GL.fitBounds([[Math.min(...lg),Math.min(...la)],[Math.max(...lg),Math.max(...la)]],{padding:pad(),maxZoom:list.length===1?(curLocal?5.5:11):list.length<4?(curLocal?6:8):(curLocal?7:12),duration:anim&&!reduce?900:0})}catch(e){}}
 const offs=()=>{const v=vrect();return[Math.round(v.x+v.w/2-Wv/2),Math.round(v.y+v.h/2-Hv/2)]};
@@ -460,13 +466,34 @@ let st;try{st=await styleFor(isDark())}catch(e){$("#loading").textContent="La ca
 let m;try{m=new maplibregl.Map({container:"gl",style:st,center:[40,30],zoom:1.3,minZoom:.3,maxZoom:18,renderWorldCopies:true,dragRotate:false,pitchWithRotate:false,touchPitch:false,attributionControl:false,fadeDuration:120,maxPitch:0})}catch(e){$("#loading").textContent="Ce navigateur ne peut pas afficher la carte (WebGL indisponible). La liste reste utilisable.";return}
 GL=m;m.touchZoomRotate.disableRotation();if(m.keyboard&&m.keyboard.disableRotation)m.keyboard.disableRotation();
 m.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:curLocal?"Fond : Natural Earth":undefined}),mq.matches?"top-left":"bottom-right");
-m.on("style.load",()=>{glLayers();glRefresh()});
+m.on("style.load",()=>{glLayers();glRefresh()});m.on("moveend",regroup);
 const near=e=>{const ls=HIT.filter(l=>m.getLayer(l));if(!ls.length)return null;const r=mq.matches?14:8,f=m.queryRenderedFeatures([[e.point.x-r,e.point.y-r],[e.point.x+r,e.point.y+r]],{layers:ls});if(!f.length)return null;f.sort((a,b)=>a.properties.k-b.properties.k);return f[0]};
 m.on("click",e=>{const f=near(e);if(f){select(f.properties.id,false);return}if(sel&&!mq.matches)closeDetail()});
 m.on("mousemove",e=>{m.getCanvas().style.cursor=near(e)?"pointer":""});
 await new Promise(r=>{if(m.loaded())r();else m.once("load",r)});
 $("#loading").hidden=true;fitTo(view==="top15"&&order.length?order.map(id=>byId[id]):S.filter(u=>visible(u)),false);glRefresh()}
 
+
+/* ---------- vue groupée : regroupe les écoles proches en pastilles ---------- */
+let SMART=true;try{SMART=localStorage.getItem("echanges-smart")!=="0"}catch(e){}
+let grouped=new Set(),gMarks=[];
+function setSrc(){const d=fc();["ecoles","ecolesT"].forEach(n=>{const s=GL.getSource(n);if(s)s.setData(d)})}
+function regroup(){if(!GL)return;gMarks.forEach(m=>m.remove());gMarks=[];const prev=[...grouped].sort().join();grouped=new Set();
+if(SMART&&GL.getZoom()<(curLocal?6.5:8.5)){const c=GL.getCenter().lng,R=mq.matches?34:40,pts=[];
+for(const u of S){if(u.id===sel||!visible(u))continue;let lng=u.lng;while(lng-c>180)lng-=360;while(lng-c<-180)lng+=360;const p=GL.project([lng,u.lat]);pts.push({u,lng,lat:u.lat,x:p.x,y:p.y})}
+const par=pts.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));
+for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const dx=pts[i].x-pts[j].x;if(dx>R||dx<-R)continue;if(Math.hypot(dx,pts[i].y-pts[j].y)<R){const a=f(i),b=f(j);if(a!==b)par[a]=b}}
+const groups={};pts.forEach((p,i)=>{const r=f(i);(groups[r]=groups[r]||[]).push(p)});
+for(const g of Object.values(groups)){if(g.length<2)continue;g.forEach(m=>grouped.add(m.u.id));gMarks.push(pill(g))}}
+if([...grouped].sort().join()!==prev)setSrc()}
+function pill(g){const tops=g.filter(m=>pos(m.u.id)).sort((a,b)=>pos(a.u.id)-pos(b.u.id)),n=g.length,o=n-tops.length;
+const same=k=>g.every(m=>m.u[k]===g[0].u[k]),name=same("city")?g[0].u.city:same("country")?g[0].u.country:same("zone")?g[0].u.zone:"";
+const shown=tops.slice(0,5),more=tops.length-shown.length;const el=document.createElement("button");el.className="gpill"+(tops.length?"":" plain");
+el.innerHTML=(name?`<span class="pn">${esc(name)}</span>`:"")+shown.map(m=>{const p=pos(m.u.id);return `<span class="pb${p>10?" res":""}">${p}</span>`}).join("")+(more?`<span class="po">+${more}</span>`:"")+(o?`<span class="po">${tops.length?"+ "+o+" autre"+(o>1?"s":""):o+" écoles"}</span>`:"");
+el.setAttribute("aria-label",`${n} écoles${name?", "+name:""}${tops.length?", dont "+tops.map(m=>"n°"+pos(m.u.id)).join(", "):""}. Toucher pour zoomer.`);
+const sx=g.reduce((a,m)=>a+m.x,0)/n,sy=g.reduce((a,m)=>a+m.y,0)/n;
+el.addEventListener("click",e=>{e.stopPropagation();const lg=g.map(m=>m.lng),la=g.map(m=>m.lat);try{GL.fitBounds([[Math.min(...lg),Math.min(...la)],[Math.max(...lg),Math.max(...la)]],{padding:pad(),maxZoom:curLocal?7:11,duration:reduce?0:800})}catch(_){}});
+return new maplibregl.Marker({element:el,anchor:"center"}).setLngLat(GL.unproject([sx,sy])).addTo(GL)}
 /* ---------- partage : Firestore via un lien privé ---------- */
 const SYNCK="echanges-sync";
 let FS=null,lastMaj="",fsBusy=false,fsPending=false,fsT=0,fsTimer=0;
