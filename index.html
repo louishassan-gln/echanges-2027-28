@@ -14,7 +14,7 @@
    COLOUR sky-blue water, warm white land, system blue for ranks, red for the selected pin
    TYPE Inter (SF-like) everywhere, tabular numbers
    LAYOUT laptop: map edge to edge, sidebar floating left, controls top right; phone: map, bottom sheet with three heights */
-:root{color-scheme:light dark;--water:light-dark(#a8d3f3,#17293c);--land:light-dark(#f4f2ee,#2b2c30);--landhi:light-dark(#f4f2ee,#2b2c30);--border:light-dark(#d4cdc2,#4b4d53);--glass:light-dark(rgba(246,246,248,.88),rgba(28,28,30,.88));--card:light-dark(#ffffff,#2c2c2e);--ink:light-dark(#1c1c1e,#f2f2f7);--sub:light-dark(#6e6e73,#98989f);--sep:light-dark(rgba(60,60,67,.17),rgba(84,84,88,.62));--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.26));--blue:light-dark(#007aff,#0a84ff);--red:light-dark(#ff3b30,#ff453a);--grey:#8e8e93;--halo:light-dark(#ffffff,#1c1c1e);--warnbg:light-dark(#fff4e3,#3b2b12);--warn:light-dark(#8a4a00,#ffd08a);--sheet:52svh}
+:root{color-scheme:light dark;--water:light-dark(#d6e6f2,#17293c);--land:light-dark(#ffffff,#2b2c30);--landhi:light-dark(#f4f2ee,#2b2c30);--border:light-dark(#d4cdc2,#4b4d53);--glass:light-dark(rgba(246,246,248,.88),rgba(28,28,30,.88));--card:light-dark(#ffffff,#2c2c2e);--ink:light-dark(#1c1c1e,#f2f2f7);--sub:light-dark(#6e6e73,#98989f);--sep:light-dark(rgba(60,60,67,.17),rgba(84,84,88,.62));--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.26));--blue:light-dark(#007aff,#0a84ff);--red:light-dark(#ff3b30,#ff453a);--grey:#8e8e93;--halo:light-dark(#ffffff,#1c1c1e);--warnbg:light-dark(#fff4e3,#3b2b12);--warn:light-dark(#8a4a00,#ffd08a);--sheet:52svh}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -31,6 +31,20 @@ button,input,select{font:inherit;color:inherit}
 .maplibregl-map{font:12px Inter,sans-serif}
 .maplibregl-ctrl-attrib{background:var(--glass)!important;color:var(--sub)}
 .maplibregl-ctrl-attrib a{color:var(--sub)}
+.views{margin-top:6px}
+.chip .dot{width:8px;height:8px;border-radius:4px;background:var(--red);display:inline-block}
+.pill.pri{background:var(--blue);color:#fff}
+.pill.del{color:var(--red)}
+.df{font-size:11px;font-weight:700;margin-left:8px;padding:1px 6px;border-radius:6px;vertical-align:1px;white-space:nowrap}
+.df.up{color:light-dark(#0a7d3b,#4cd964);background:light-dark(#e6f6ec,#123a22)}
+.df.dn{color:var(--red);background:var(--coralbg,light-dark(#fff0ee,#3a1512))}
+.df.nw{color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35);display:grid;place-items:center;padding:16px}
+.mcard{background:var(--card);border-radius:18px;padding:20px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mcard h3{font-size:20px;font-weight:700;margin:0 0 6px}
+.mcard p{margin:0 0 12px;color:var(--sub);font-size:14px}
+.mchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.mchips .chip{background:var(--fill)}
 .gpill{display:flex;align-items:center;gap:4px;height:32px;padding:0 10px 0 4px;border:0;border-radius:16px;background:light-dark(#ffffff,#2c2c2e);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.22);font:600 12px Inter,sans-serif;cursor:pointer;white-space:nowrap}
 .gpill.plain{padding-left:6px}
 .gpill .pn{padding:0 4px 0 6px}
@@ -276,18 +290,18 @@ let ref=null,writing=false,dirty=false,seeded=false,pushT;
 const SYNC={local:"Enregistré sur cet appareil",sync:"Synchronisé",shared:"Partagé et synchronisé",offline:"Hors ligne : enregistré ici",saving:"Enregistrement…",wait:"Connexion…"};
 const setSync=s=>{$("#sync").textContent=SYNC[s]||""};
 async function push(){if(!ref)return;if(writing){dirty=true;return}writing=true;setSync("saving");try{await ref.set({order:order.slice(),maj:new Date().toISOString()});setSync("sync")}catch(e){if(e&&e.code==="invalid_argument")ref=null;setSync("local")}writing=false;if(dirty){dirty=false;push()}}
-const queuePush=()=>{if(FS){fsPending=true;clearTimeout(fsT);fsT=setTimeout(fsWrite,450);return}if(!ref)return;clearTimeout(pushT);pushT=setTimeout(push,450)};
+const queuePush=()=>{if(FS||!ref)return;clearTimeout(pushT);pushT=setTimeout(push,450)};
 async function initDb(){try{if(!window.claude||typeof window.claude.use!=="function"){setSync("local");return}setSync("wait");const db=await window.claude.use("db");if(!db){setSync("local");return}ref=db.doc("classement/top15v2");const timer=setTimeout(()=>setSync("local"),10000);
 ref.onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(timer);if(snap.metadata.hasPendingWrites)return;if(snap.exists){const v=snap.data();const o=clean(v&&v.order);if(!writing&&!dirty&&o.join()!==order.join()){order=o;saveLocal();renderAll()}setSync("sync")}else if(!snap.metadata.fromCache){if(!seeded){seeded=true;setTimeout(queuePush,0)}setSync("sync")}},()=>{clearTimeout(timer);setSync("local")})}catch(e){setSync("local")}}
 
 /* ---------- ranking ---------- */
-function commit(next,msg){next=clean(next);if(next.join()===order.join())return;hist.push(order.slice());if(hist.length>50)hist.shift();order=next;saveLocal();queuePush();renderAll();if(msg)toast(msg,true)}
+function commit(next,msg){next=clean(next);if(next.join()===order.join())return;if(FS){commitShared(next,msg);return}hist.push(order.slice());if(hist.length>50)hist.shift();order=next;saveLocal();queuePush();renderAll();if(msg)toast(msg,true)}
 function placeAt(id,p){const o=order.filter(x=>x!==id);p=Math.min(p,o.length+1);o.splice(p-1,0,id);const bumped=o.length>15?o.pop():null;commit(o,`${byId[id].short} : n°${p}`+(bumped?`. ${byId[bumped].short} sort du top 15`:""))}
 function removeR(id){commit(order.filter(x=>x!==id),`${byId[id].short} retirée du top 15`)}
 function moveR(i,j){if(j<0||j>=order.length||i===j)return;const o=order.slice();const[x]=o.splice(i,1);o.splice(j,0,x);commit(o)}
-function undo(){if(!hist.length)return;order=hist.pop();saveLocal();queuePush();renderAll();toast("Modification annulée",false)}
-let tT;function toast(msg,canUndo){const t=$("#toast");t.innerHTML=`<span>${esc(msg)}</span>${canUndo?'<button data-undo>Annuler</button>':""}`;t.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("on"),4200)}
-$("#toast").addEventListener("click",e=>{if(e.target.closest("[data-undo]")){undo();$("#toast").classList.remove("on")}});
+function undo(){if(!hist.length)return;if(FS){undoShared();return}order=hist.pop();saveLocal();queuePush();renderAll();toast("Modification annulée",false)}
+let tT;function toast(msg,canUndo,canForce){const t=$("#toast");t.innerHTML=`<span>${esc(msg)}</span>${canUndo?'<button data-undo>Annuler</button>':""}${canForce?'<button data-force>Appliquer au général</button>':""}`;t.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("on"),4200)}
+$("#toast").addEventListener("click",e=>{if(e.target.closest("[data-undo]")){undo();$("#toast").classList.remove("on")}else if(e.target.closest("[data-force]")){applyToGeneral();$("#toast").classList.remove("on")}});
 
 /* ---------- filters & list ---------- */
 const inBase=u=>u.st==="r"||(u.st==="e"&&showE)||(u.st==="g"&&showG);
@@ -332,7 +346,7 @@ function warningsFor(u){const w=[];if(/^oui/i.test(u.double||""))w.push(`Double 
 function rawBlock(u){return [["Langue et prérequis",u.xLang],["Calendrier",u.xCal],["Cours accessibles",u.xCours],["Coût de la vie",u.xCout],["Alertes détectées",u.alertes]].filter(x=>x[1]).map(([k,v])=>`<div class="raw"><b>${esc(k)}</b>${esc(v)}</div>`).join("")}
 function renderDetail(){const u=byId[sel];if(!u)return;const p=pos(u.id),n=order.length,maxP=p?n:Math.min(n+1,15);
 let h=`<div class="dt-top"><button class="back" data-a="back"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>${view==="top15"?"Mon top 15":"Explorer"}</button><button class="xb" data-a="back" aria-label="Fermer">×</button></div>
-<h2>${esc(u.short)}</h2><p class="full">${esc(u.name)}<br>${esc(u.city)}, ${esc(u.country)}</p>${p?`<span class="tag b">N°${p} de ton top 15${p>10?" (réserve)":""}</span>`:""}${u.st==="e"?`<span class="tag">Écartée dans ton comparatif</span>`:u.st==="g"?`<span class="tag">Exclue pour la géographie</span>`:`<span class="tag">${u.rank}${u.rank===1?"re":"e"} sur 31 au score</span>`}
+<h2>${esc(u.short)}</h2><p class="full">${esc(u.name)}<br>${esc(u.city)}, ${esc(u.country)}</p>${p?`<span class="tag b">N°${p} ${esc(rankLabel())}${p>10?" (réserve)":""}</span>`:""}${u.st==="e"?`<span class="tag">Écartée dans ton comparatif</span>`:u.st==="g"?`<span class="tag">Exclue pour la géographie</span>`:`<span class="tag">${u.rank}${u.rank===1?"re":"e"} sur 31 au score</span>`}
 <div class="acts">${p?`<button class="btn del" data-a="rm">Retirer du top 15</button>`:`<button class="btn pri" data-a="add" ${n>=15?"":""}>Ajouter au top 15${n<15?` (n°${n+1})`:""}</button>`}</div>`;
 if(u.st==="r"){h+=`<div class="strip"><div><span>Score</span><b>${nf(u.score,2)}</b></div><div><span>QS 2027</span><b>${qsNum(u)??"n.c."}</b></div><div><span>Coût / mois</span><b>${u.cAvg?nf(r10(u.cAvg))+" €":"—"}</b></div><div><span>Semestres</span><b>${[u.fall?"Fall":"",u.spring?"Spring":""].filter(Boolean).join(", ")||"—"}</b></div></div>`;
 const w=warningsFor(u);if(w.length)h+=`<div class="warn"><ul>${w.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`}
@@ -360,16 +374,17 @@ const z={};top10.forEach(u=>z[u.zone]=(z[u.zone]||0)+1);
 const w=[];const mi=order.indexOf("mit-sloan");if(mi>0)w.push(`MIT Sloan est n°${mi+1} : d’après ton document de propositions, un vœu MIT n’a de sens qu’en 1re position (double sélection par le MIT après l’affectation).`);
 order.forEach((id,i)=>{const u=byId[id];if(u.st==="g")w.push(`${u.short} (n°${i+1}) est hors de ta zone géographique : elle n’a pas été étudiée dans ton comparatif.`);else if(u.st==="e")w.push(`${u.short} (n°${i+1}) est écartée dans ton comparatif : ${u.raison}`);else{if(u.exp&&!/^non/i.test(u.exp))w.push(`${u.short} (n°${i+1}) exige ${u.exp.replace(/^oui\s*[–-]\s*/i,"").toLowerCase()} d’expérience pro : prépare les justificatifs.`);if(/uniquement/i.test(u.sem||""))w.push(`${u.short} (n°${i+1}) : ${u.sem.toLowerCase()}.`)}});
 const avg=top10.filter(u=>u.cAvg).reduce((s,u,_,a)=>s+u.cAvg/a.length,0);
-let h=`<div class="sum"><b>${n}</b><span>sur 15</span></div><p class="sumt">Les 10 premiers sont tes vœux Mobility Online (saisie du 1er au 15 décembre 2026, 12 h). Top 10 : ${Object.entries(z).map(([k,v])=>`${v} en ${k}`).join(", ")||"vide"}${avg?`, coût moyen ≈ ${nf(r10(avg))} €/mois`:""}.</p>
+let h=rankViews()+`<div class="sum"><b>${n}</b><span>sur 15</span></div><p class="sumt">Les 10 premiers sont tes vœux Mobility Online (saisie du 1er au 15 décembre 2026, 12 h). Top 10 : ${Object.entries(z).map(([k,v])=>`${v} en ${k}`).join(", ")||"vide"}${avg?`, coût moyen ≈ ${nf(r10(avg))} €/mois`:""}.</p>
 <div class="tacts"><button class="pill" data-a="copy">Copier la liste</button><button class="pill" data-a="undo" ${hist.length?"":"disabled"}>Annuler</button><button class="pill" data-a="preset">Revenir à la présélection</button></div>
 <textarea class="copy" id="copybox" hidden readonly aria-label="Liste à copier"></textarea>`;
 if(w.length)h+=`<div class="warn"><ul>${w.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
-h+=n?`<div class="tlist" id="tlist">${order.map((id,i)=>{const u=byId[id];return `<div class="trow${i===10?" cut":""}" data-i="${i}"><span class="bd${i>=10?" res":""}">${i+1}</span><span class="tx" data-open="${esc(id)}"><span class="t1">${esc(u.short)}</span><span class="t2">${esc(u.city)}, ${esc(u.country)}${u.st==="r"?` · ${nf(u.score,2)} · ${eur(u)}`:u.st==="g"?" · exclue (géographie)":" · écartée (cours)"}</span></span><button class="ib" data-rm="${esc(id)}" aria-label="Retirer ${esc(u.short)}"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="var(--red)"/><path d="M5 9h8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button><button class="ib hd" data-i="${i}" aria-label="Déplacer ${esc(u.short)} (flèches haut et bas)"><svg width="18" height="14" viewBox="0 0 18 14"><path d="M1 2h16M1 7h16M1 12h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>`}).join("")}</div><p class="note">Glisse la poignée à droite pour réordonner. Touche une école pour ouvrir sa fiche.</p>`:`<p class="empty">Ton top 15 est vide. Ouvre une école dans Explorer et choisis sa place.</p>`;
+h+=n?`<div class="tlist" id="tlist">${order.map((id,i)=>{const u=byId[id];return `<div class="trow${i===10?" cut":""}" data-i="${i}"><span class="bd${i>=10?" res":""}">${i+1}</span><span class="tx" data-open="${esc(id)}"><span class="t1">${esc(u.short)}${diffBadge(id,i)}</span><span class="t2">${esc(u.city)}, ${esc(u.country)}${u.st==="r"?` · ${nf(u.score,2)} · ${eur(u)}`:u.st==="g"?" · exclue (géographie)":" · écartée (cours)"}</span></span><button class="ib" data-rm="${esc(id)}" aria-label="Retirer ${esc(u.short)}"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="var(--red)"/><path d="M5 9h8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button><button class="ib hd" data-i="${i}" aria-label="Déplacer ${esc(u.short)} (flèches haut et bas)"><svg width="18" height="14" viewBox="0 0 18 14"><path d="M1 2h16M1 7h16M1 12h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>`}).join("")}</div><p class="note">Glisse la poignée à droite pour réordonner. Touche une école pour ouvrir sa fiche.</p>`:`<p class="empty">Ton top 15 est vide. Ouvre une école dans Explorer et choisis sa place.</p>`;
 h+=shareCard();$("#t15").innerHTML=h}
 $("#t15").addEventListener("click",async e=>{const t=e.target.closest("[data-open],button");if(!t)return;
 if(t.dataset.open){select(t.dataset.open,true);return}
 if(t.dataset.rm){removeR(t.dataset.rm);return}
-const a=t.dataset.a;if(a==="link"){createLink();return}if(a==="share"){copyText(shareLink(),"#linkbox");return}if(a==="unsync"){FS=null;clearInterval(fsTimer);try{localStorage.removeItem(SYNCK)}catch(e){}history.replaceState(null,"",location.pathname+location.hash);setSync("local");renderTop();toast("Synchronisation arrêtée sur cet appareil",false);return}if(a==="undo")undo();else if(a==="preset")commit(PRESET.slice(),"Présélection rétablie");
+if(t.dataset.v15!==undefined){cur=t.dataset.v15;if(cur!=="g"&&PROPS[cur]){seen[cur]=PROPS[cur].maj;saveSeen()}syncOrder();renderAll();if(order.length)fitTo(order.map(id=>byId[id]),true);return}
+const a=t.dataset.a;if(a==="force"){applyToGeneral();return}if(a==="restore"){restorePrev();return}if(a==="delmine"){deleteMine();return}if(a==="copymine"){commitShared(order.slice(),"");return}if(a==="who"){askProfile(null);return}if(a==="link"){createLink();return}if(a==="share"){copyText(shareLink(),"#linkbox");return}if(a==="unsync"){FS=null;cur="g";started=false;clearInterval(pollT);try{localStorage.removeItem(SYNCK)}catch(e){}history.replaceState(null,"",location.pathname+location.hash);setSync("local");renderTop();toast("Synchronisation arrêtée sur cet appareil",false);return}if(a==="undo")undo();else if(a==="preset")commit(PRESET.slice(),"Présélection rétablie");
 else if(a==="copy"){const txt="Mon top 15 – échanges emlyon 2027-28\n"+order.map((id,i)=>{const u=byId[id];return `${i+1}. ${u.name} (${u.city}, ${u.country})${u.st==="r"?` – score ${nf(u.score,2)}`:""}${i===9?"\n--- réserve ---":""}`}).join("\n");
 try{await navigator.clipboard.writeText(txt);toast("Liste copiée",false)}catch(err){const b=$("#copybox");b.hidden=false;b.value=txt;b.focus();b.select();toast("Sélectionne le texte pour le copier",false)}}});
 $("#t15").addEventListener("keydown",e=>{const hd=e.target.closest(".hd");if(!hd)return;const i=+hd.dataset.i;if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();moveR(i,i+(e.key==="ArrowUp"?-1:1));requestAnimationFrame(()=>{const n=document.querySelector(`.hd[data-i="${Math.max(0,Math.min(order.length-1,i+(e.key==="ArrowUp"?-1:1)))}"]`);if(n)n.focus()})}});
@@ -425,7 +440,10 @@ $("#zin").onclick=()=>{if(GL)GL.zoomIn()};
 $("#zout").onclick=()=>{if(GL)GL.zoomOut()};
 $("#zfit").onclick=()=>fitTo(S.filter(u=>visible(u)),true);
 const FR_NAME=["coalesce",["get","name:fr"],["get","name:latin"],["get","name_en"],["get","name"]];
-async function remoteStyle(dark){if(REMOTE_OK===false)return null;try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4500);const r=await fetch("https://tiles.openfreemap.org/styles/"+(dark?"dark":"liberty"),{signal:c.signal});clearTimeout(t);if(!r.ok)throw new Error(r.status);const s=await r.json();
+async function remoteStyle(dark){if(REMOTE_OK===false)return null;try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4500);const r=await fetch("https://tiles.openfreemap.org/styles/"+(dark?"dark":"positron"),{signal:c.signal});clearTimeout(t);if(!r.ok)throw new Error(r.status);const s=await r.json();
+const NOISE=/park|landcover|landuse|wood|forest|grass|scrub|wetland|sand|glacier|ice|farmland|cemetery|hospital|school|pitch|stadium|golf|zoo|building|aeroway|hillshade|nature|leisure/i;
+s.layers=(s.layers||[]).filter(l=>!(NOISE.test(l.id)&&(l.type==="fill"||l.type==="fill-extrusion"||l.type==="hillshade"||l.type==="raster"||l.type==="line"&&/park|landuse|landcover/i.test(l.id))));
+for(const l of s.layers){if(l.type==="background")l.paint=Object.assign({},l.paint,{"background-color":dark?"#1c1c1e":"#ffffff"});if(!dark&&l.type==="fill"&&l.id==="water")l.paint=Object.assign({},l.paint,{"fill-color":"#d6e6f2"});if(!dark&&l.type==="line"&&l.id==="waterway")l.paint=Object.assign({},l.paint,{"line-color":"#d6e6f2"})}
 for(const l of s.layers||[]){if(l.type!=="symbol"||!l.layout||!l.layout["text-field"])continue;if(!/label|place|water_name|country|state|continent|city|town|village/i.test(l.id)||/road|highway|shield|ref|house|poi|airport|transit|oneway|motorway/i.test(l.id))continue;if(/name/.test(JSON.stringify(l.layout["text-field"])))l.layout["text-field"]=FR_NAME}
 REMOTE_OK=true;return s}catch(e){REMOTE_OK=false;return null}}
 function labelPoints(fc){const feats=[];for(const f of fc.features){const g=f.geometry;if(!g||!f.properties||!f.properties.n)continue;const polys=g.type==="MultiPolygon"?g.coordinates:[g.coordinates];let best=null,ba=0;
@@ -434,7 +452,7 @@ if(best&&ba>.3)feats.push({type:"Feature",geometry:{type:"Point",coordinates:bes
 async function loadOffline(){if(WORLD)return;const[w,f]=await Promise.all([J("world.json"),J("fonts.json").catch(()=>({}))]);WORLD=topojson.feature(w,w.objects.countries);LABS=labelPoints(WORLD);FONTS={};
 for(const[k,v]of Object.entries(f)){const b=atob(v),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);FONTS[k]=u.buffer}
 maplibregl.addProtocol("glyphs",async p=>{const m=decodeURIComponent(p.url).match(/(\d+-\d+)/);const buf=m&&FONTS[m[1]];return{data:buf?buf.slice(0):new ArrayBuffer(0)}})}
-function localStyle(dark){const C=dark?{w:"#17293c",l:"#2b2c30",b:"#4b4d53",t:"#8e8e93"}:{w:"#a8d3f3",l:"#f4f2ee",b:"#d4cdc2",t:"#8d877d"};
+function localStyle(dark){const C=dark?{w:"#17293c",l:"#2b2c30",b:"#4b4d53",t:"#8e8e93"}:{w:"#d6e6f2",l:"#ffffff",b:"#d9d9de",t:"#8e8e93"};
 const lab=(id,c,mz,sz)=>({id,type:"symbol",source:"cl",minzoom:mz,filter:["==",["get","c"],c],layout:{"text-field":["get","n"],"text-font":["Noto Sans Medium"],"text-size":["interpolate",["linear"],["zoom"],1,sz,7,sz+4],"text-max-width":8,"text-letter-spacing":.04,"text-padding":6,"symbol-sort-key":["-",["get","a"]]},paint:{"text-color":C.t,"text-halo-color":C.l,"text-halo-width":1.3}});
 return{version:8,glyphs:"glyphs://{fontstack}/{range}",sources:{c:{type:"geojson",data:WORLD,tolerance:.5},cl:{type:"geojson",data:LABS}},layers:[{id:"water",type:"background",paint:{"background-color":C.w}},{id:"land",type:"fill",source:"c",paint:{"fill-color":C.l}},{id:"border",type:"line",source:"c",paint:{"line-color":C.b,"line-width":["interpolate",["linear"],["zoom"],1,.5,7,1.4]}},lab("ctry1",1,1,11),lab("ctry2",2,2.6,10.5),lab("ctry3",3,4.2,10)]}}
 async function styleFor(dark){const r=await remoteStyle(dark);if(r){curLocal=false;return r}await loadOffline();curLocal=true;return localStyle(dark)}
@@ -496,29 +514,74 @@ el.addEventListener("click",e=>{e.stopPropagation();const lg=g.map(m=>m.lng),la=
 return new maplibregl.Marker({element:el,anchor:"center"}).setLngLat(GL.unproject([sx,sy])).addTo(GL)}
 /* ---------- partage : Firestore via un lien privé ---------- */
 const SYNCK="echanges-sync";
-let FS=null,lastMaj="",fsBusy=false,fsPending=false,fsT=0,fsTimer=0;
+let FS=null;
 const inClaude=()=>!!(window.claude&&typeof window.claude.use==="function");
 const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const unb64u=s=>decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/"))));
 function readShare(){try{const s=new URL(location.href).searchParams.get("s");if(s){const o=JSON.parse(unb64u(s));if(o&&o.p&&o.k&&o.c){FS=o;try{localStorage.setItem(SYNCK,JSON.stringify(o))}catch(e){}return}}}catch(e){}
 try{const o=JSON.parse(localStorage.getItem(SYNCK)||"null");if(o&&o.p&&o.k&&o.c)FS=o}catch(e){}}
 const shareLink=()=>location.origin+location.pathname+"?s="+b64u(JSON.stringify(FS));
-const fsURL=()=>`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FS.p)}/databases/(default)/documents/classements/${encodeURIComponent(FS.c)}?key=${encodeURIComponent(FS.k)}`;
-async function fsGet(){const r=await fetch(fsURL(),{cache:"no-store"});if(r.status===404)return null;if(!r.ok)throw new Error(String(r.status));const j=await r.json(),f=j.fields||{};return{order:((f.order&&f.order.arrayValue&&f.order.arrayValue.values)||[]).map(x=>x.stringValue),maj:(f.maj&&f.maj.stringValue)||""}}
-async function fsPut(){const maj=new Date().toISOString(),vals=order.map(id=>({stringValue:id}));const r=await fetch(fsURL(),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{order:{arrayValue:vals.length?{values:vals}:{}},maj:{stringValue:maj}}})});if(!r.ok)throw new Error(String(r.status));lastMaj=maj}
-async function fsWrite(){fsBusy=true;setSync("saving");try{await fsPut();setSync("shared")}catch(e){setSync("offline")}fsBusy=false;fsPending=false}
-async function fsPoll(){if(!FS||fsBusy||fsPending)return;try{const r=await fsGet();if(r&&r.maj&&r.maj!==lastMaj){lastMaj=r.maj;const o=clean(r.order);if(o.join()!==order.join()){order=o;saveLocal();renderAll();toast("Classement mis à jour depuis un autre appareil",false)}}setSync("shared")}catch(e){setSync("offline")}}
-async function fsStart(){setSync("wait");try{const r=await fsGet();if(r){lastMaj=r.maj;const o=clean(r.order);if(o.join()!==order.join()){order=o;saveLocal();renderAll()}}else await fsPut();setSync("shared")}catch(e){setSync("offline")}
-clearInterval(fsTimer);fsTimer=setInterval(()=>{if(!document.hidden)fsPoll()},10000)}
-addEventListener("focus",()=>fsPoll());document.addEventListener("visibilitychange",()=>{if(!document.hidden)fsPoll()});
+
+/* ---------- classement général + propositions (plusieurs personnes) ---------- */
+const MEK="echanges-me",SEENK="echanges-vu";
+let ME="",G=[],PREV=[],PROF=[],PROPS={},cur="g",docMaj={},wq={},seen={},started=false,pollT=0;
+try{ME=localStorage.getItem(MEK)||""}catch(e){}
+try{seen=JSON.parse(localStorage.getItem(SEENK)||"{}")||{}}catch(e){}
+const saveSeen=()=>{try{localStorage.setItem(SEENK,JSON.stringify(seen))}catch(e){}};
+function slugName(n){let s=n.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");if(!s){let h=0;for(const ch of n)h=(h*31+ch.codePointAt(0))>>>0;s="u"+h.toString(36)}return s.slice(0,30)}
+const docId=k=>k==="g"?FS.c:k==="idx"?FS.c+"-profils":k==="prev"?FS.c+"-prec":FS.c+"-p-"+slugName(k);
+const docURL=k=>`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FS.p)}/databases/(default)/documents/classements/${encodeURIComponent(docId(k))}?key=${encodeURIComponent(FS.k)}`;
+async function getDoc(k){const r=await fetch(docURL(k),{cache:"no-store"});if(r.status===404)return null;if(!r.ok)throw new Error(String(r.status));const j=await r.json(),f=j.fields||{};return{list:((f.order&&f.order.arrayValue&&f.order.arrayValue.values)||[]).map(x=>x.stringValue),maj:(f.maj&&f.maj.stringValue)||""}}
+async function putDoc(k,list){const maj=new Date().toISOString(),vals=list.map(v=>({stringValue:String(v)}));const r=await fetch(docURL(k),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{order:{arrayValue:vals.length?{values:vals}:{}},maj:{stringValue:maj}}})});if(!r.ok)throw new Error(String(r.status));docMaj[k]=maj;return maj}
+function save(k,list){if(wq[k])clearTimeout(wq[k].t);const item={list:list.slice()};item.t=setTimeout(()=>flush(k,item),350);wq[k]=item}
+async function flush(k,item){if(wq[k]!==item)return;setSync("saving");try{await putDoc(k,item.list);if(wq[k]===item)delete wq[k];setSync(Object.keys(wq).length?"saving":"shared")}catch(e){setSync("offline");item.t=setTimeout(()=>flush(k,item),5000)}}
+const viewList=()=>cur==="g"?G:(PROPS[cur]&&PROPS[cur].list)||[];
+function syncOrder(){order=clean(viewList());saveLocal()}
+const hasProp=n=>!!(PROPS[n]&&PROPS[n].list.length);
+function addProfile(n){if(PROF.includes(n))return;PROF=[...PROF,n].slice(0,15);save("idx",PROF)}
+function commitShared(next,msg){if(!ME){askProfile(()=>commitShared(next,msg));return}
+const from=cur;hist.push({k:ME,list:hasProp(ME)?PROPS[ME].list.slice():[],view:cur});if(hist.length>50)hist.shift();
+addProfile(ME);PROPS[ME]={list:next.slice(),maj:new Date().toISOString()};seen[ME]=PROPS[ME].maj;cur=ME;syncOrder();save(ME,next);renderAll();
+toast((msg?msg+". ":"")+(from===ME?"Ta proposition est à jour.":from==="g"?"Enregistré dans ta proposition : le général ne change pas.":"Copié dans ta proposition."),true,true)}
+function applyToGeneral(){const list=order.slice();if(list.join()===G.join()){toast("Déjà identique au classement général",false);return}
+hist.push({k:"g",list:G.slice(),prev:PREV.slice(),view:cur});PREV=G.slice();G=list;save("prev",PREV);save("g",G);cur="g";syncOrder();renderAll();toast("Appliqué au classement général. L’ancien reste restaurable.",true)}
+function restorePrev(){if(!PREV.length)return;hist.push({k:"g",list:G.slice(),prev:PREV.slice(),view:cur});const t=G.slice();G=PREV.slice();PREV=t;save("g",G);save("prev",PREV);cur="g";syncOrder();renderAll();toast("Classement général précédent restauré",true)}
+function deleteMine(){if(!hasProp(ME))return;hist.push({k:ME,list:PROPS[ME].list.slice(),view:cur});PROPS[ME]={list:[],maj:new Date().toISOString()};save(ME,[]);cur="g";syncOrder();renderAll();toast("Ta proposition est supprimée",true)}
+function undoShared(){const h=hist.pop();if(!h)return;if(h.k==="g"){G=h.list;PREV=h.prev||PREV;save("g",G);save("prev",PREV)}else{PROPS[h.k]={list:h.list,maj:new Date().toISOString()};save(h.k,h.list)}cur=h.view&&(h.view==="g"||hasProp(h.view)||h.view===h.k)?h.view:"g";syncOrder();renderAll();toast("Modification annulée",false)}
+async function pollAll(){if(!FS)return;try{const[g,idx,prev]=await Promise.all([getDoc("g"),getDoc("idx"),getDoc("prev")]);let changed=false;const msgs=[];
+if(g&&!wq.g&&g.maj!==docMaj.g){docMaj.g=g.maj;const l=clean(g.list);if(l.join()!==G.join()){G=l;changed=true;if(started)msgs.push("Le classement général a été modifié")}}
+if(prev&&!wq.prev&&prev.maj!==docMaj.prev){docMaj.prev=prev.maj;PREV=clean(prev.list)}
+if(idx&&!wq.idx&&idx.maj!==docMaj.idx){docMaj.idx=idx.maj;const names=[...new Set(idx.list.filter(x=>typeof x==="string"&&x.trim()))].slice(0,15);if(names.join()!==PROF.join()){PROF=names;changed=true}}
+const ps=await Promise.all(PROF.map(n=>getDoc(n).catch(()=>null)));
+PROF.forEach((n,i)=>{const d=ps[i];if(!d||wq[n]||d.maj===docMaj[n])return;docMaj[n]=d.maj;const l=clean(d.list),old=PROPS[n]?PROPS[n].list.join():"";PROPS[n]={list:l,maj:d.maj};if(old!==l.join()){changed=true;if(started&&n!==ME&&l.length)msgs.push(`${n} a modifié sa proposition`)}});
+if(cur!=="g"&&!hasProp(cur)&&cur!==ME){cur="g";changed=true}
+if(changed){syncOrder();renderAll()}if(msgs.length)toast(msgs.join(". "),false);setSync(Object.keys(wq).length?"saving":"shared")}catch(e){setSync("offline")}}
+async function fsStart(){setSync("wait");try{const g=await getDoc("g");if(g){G=clean(g.list);docMaj.g=g.maj}else{G=order.slice();await putDoc("g",G)}cur="g";await pollAll();started=true;syncOrder();renderAll();setSync("shared")}catch(e){setSync("offline")}
+clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden)pollAll()},15000)}
+addEventListener("focus",()=>{if(started)pollAll()});document.addEventListener("visibilitychange",()=>{if(!document.hidden&&started)pollAll()});
+function askProfile(cb){const old=$("#modal");if(old)old.remove();const m=document.createElement("div");m.id="modal";m.className="modal";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-labelledby","mt");
+m.innerHTML=`<div class="mcard"><h3 id="mt">Qui es-tu ?</h3><p>Tes modifications seront enregistrées dans une proposition à ton nom. Le classement général ne change que si quelqu’un l’applique.</p>${PROF.length?`<div class="mchips">${PROF.map(n=>`<button class="chip" data-me="${esc(n)}">${esc(n)}</button>`).join("")}</div>`:""}<label class="fl" for="mn">${PROF.length?"Ou un nouveau profil":"Ton prénom"}</label><input class="fi" id="mn" maxlength="30" autocomplete="given-name" placeholder="Prénom"><div class="acts"><button class="btn" data-mx>Annuler</button><button class="btn pri" data-mok>Continuer</button></div></div>`;
+document.body.appendChild(m);const done=n=>{n=String(n||"").trim().replace(/\s+/g," ").slice(0,30);if(!n){$("#mn").focus();return}ME=n;try{localStorage.setItem(MEK,n)}catch(e){}addProfile(n);m.remove();renderTop();if(cb)cb()};
+m.addEventListener("click",e=>{const b=e.target.closest("button");if(e.target===m||(b&&b.hasAttribute("data-mx"))){m.remove();return}if(!b)return;if(b.dataset.me)done(b.dataset.me);else if(b.hasAttribute("data-mok"))done($("#mn").value)});
+m.addEventListener("keydown",e=>{if(e.key==="Escape")m.remove();if(e.key==="Enter"&&e.target.id==="mn")done(e.target.value)});setTimeout(()=>$("#mn").focus(),30)}
+function fmtDate(iso){try{return new Date(iso).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return""}}
+function rankViews(){if(!FS)return"";const names=PROF.filter(hasProp);const chip=(k,label,dot)=>`<button class="chip" data-v15="${esc(k)}" aria-pressed="${cur===k}">${esc(label)}${dot?'<i class="dot" aria-label="nouveau"></i>':""}</button>`;
+let h=`<div class="chips views">${chip("g","Classement général")}${names.map(n=>chip(n,n===ME?"Ma proposition":"Proposition de "+n,n!==ME&&cur!==n&&PROPS[n].maj>(seen[n]||""))).join("")}</div>`;
+if(cur==="g")h+=`<p class="sumt">Classement général. Si tu le modifies, tes changements vont dans ${ME?"ta proposition":"une proposition à ton nom"} : le général ne bouge pas.</p>${PREV.length?`<div class="tacts"><button class="pill" data-a="restore">Restaurer le général précédent</button></div>`:""}`;
+else{const p=PROPS[cur],added=order.filter(id=>!G.includes(id)).length,removed=G.filter(id=>!order.includes(id)),moved=order.filter((id,i)=>G.includes(id)&&G.indexOf(id)!==i).length;
+h+=`<p class="sumt">${cur===ME?"Ta proposition":"Proposition de "+esc(cur)}${p&&p.maj?`, modifiée le ${esc(fmtDate(p.maj))}`:""}. Par rapport au général : ${moved} déplacée${moved>1?"s":""}, ${added} ajoutée${added>1?"s":""}, ${removed.length} retirée${removed.length>1?"s":""}${removed.length?` (${removed.map(id=>esc(byId[id].short)).join(", ")})`:""}.${cur===ME?"":" Si tu la modifies, une copie va dans ta proposition."}</p>
+<div class="tacts"><button class="pill pri" data-a="force">Appliquer au général</button>${cur===ME?`<button class="pill del" data-a="delmine">Supprimer ma proposition</button>`:`<button class="pill" data-a="copymine">Copier dans ma proposition</button>`}</div>`}
+return h}
+const rankLabel=()=>!FS?"de ton top 15":cur==="g"?"du classement général":cur===ME?"de ta proposition":"de la proposition de "+cur;
+function diffBadge(id,i){if(!FS||cur==="g")return"";const gp=G.indexOf(id)+1;if(!gp)return`<span class="df nw">nouveau</span>`;const d=gp-(i+1);return d>0?`<span class="df up">▲ ${d}</span>`:d<0?`<span class="df dn">▼ ${-d}</span>`:""}
 function shareCard(){if(inClaude())return `<div class="sec"><h3>Synchronisation</h3><div class="card"><p>Dans claude.ai, ton classement est enregistré dans ton compte : tu le retrouves sur tes autres appareils. Pour le partager avec d’autres personnes, utilise la version GitHub.</p></div></div>`;
-if(FS)return `<div class="sec"><h3>Classement partagé</h3><div class="card"><p>Toute personne qui a ce lien voit ce classement et peut le modifier. Les changements arrivent sur les autres appareils en 10 secondes environ.</p><div class="acts"><button class="btn pri" data-a="share">Copier le lien</button><button class="btn del" data-a="unsync">Arrêter ici</button></div><textarea class="copy" id="linkbox" hidden readonly aria-label="Lien de partage"></textarea></div></div>`;
+if(FS)return `<div class="sec"><h3>Classement partagé</h3><div class="card"><p>Toute personne qui a ce lien voit le classement général et peut faire sa proposition. ${ME?`Tu es <b>${esc(ME)}</b>.`:"Ton prénom te sera demandé à ta première modification."}</p><div class="acts"><button class="btn pri" data-a="share">Copier le lien</button><button class="btn" data-a="who">${ME?"Changer de profil":"Choisir mon profil"}</button></div><div class="acts" style="margin-top:0"><button class="btn del" data-a="unsync">Arrêter la synchro ici</button></div><textarea class="copy" id="linkbox" hidden readonly aria-label="Lien de partage"></textarea></div></div>`;
 return `<div class="sec"><h3>Partager et synchroniser</h3><div class="card"><p>Pour retrouver ce classement sur tous tes appareils, et le faire modifier par d’autres, relie la page à ta base Firebase gratuite. Tu ne le fais qu’une fois.</p><label class="fl" for="fp">ID du projet Firebase</label><input class="fi" id="fp" placeholder="echanges-2027-28" autocomplete="off" autocapitalize="off" spellcheck="false"><label class="fl" for="fk">Clé API web</label><input class="fi" id="fk" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="acts"><button class="btn pri" data-a="link">Créer le lien partagé</button></div><p class="note" id="fnote"></p></div></div>`}
 function rid(n){const a="abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789",b=new Uint8Array(n);crypto.getRandomValues(b);return Array.from(b,x=>a[x%a.length]).join("")}
 async function copyText(t,box){try{await navigator.clipboard.writeText(t);toast("Lien copié",false)}catch(e){const b=$(box);if(b){b.hidden=false;b.value=t;b.focus();b.select()}toast("Sélectionne le lien pour le copier",false)}}
 async function createLink(){const p=($("#fp").value||"").trim(),k=($("#fk").value||"").trim(),note=$("#fnote");
 if(!/^[a-z0-9-]{4,40}$/.test(p)){note.textContent="L’ID du projet ne contient que des minuscules, des chiffres et des tirets.";return}if(!/^AIza[\w-]{20,}$/.test(k)){note.textContent="La clé API web commence par « AIza ».";return}
-FS={p,k,c:rid(24)};note.textContent="Création du lien…";try{await fsPut()}catch(e){const c=e.message;note.textContent=c==="403"?"Accès refusé : vérifie que les règles Firestore sont bien publiées.":c==="404"?"Base introuvable : vérifie l’ID du projet et que la base Firestore est créée.":c==="400"?"Clé API refusée : vérifie la clé.":"Échec de la connexion à Firebase ("+c+").";FS=null;return}
+FS={p,k,c:rid(24)};note.textContent="Création du lien…";try{await putDoc("g",order)}catch(e){const c=e.message;note.textContent=c==="403"?"Accès refusé : vérifie que les règles Firestore sont bien publiées.":c==="404"?"Base introuvable : vérifie l’ID du projet et que la base Firestore est créée.":c==="400"?"Clé API refusée : vérifie la clé.":"Échec de la connexion à Firebase ("+c+").";FS=null;return}
 try{localStorage.setItem(SYNCK,JSON.stringify(FS))}catch(e){}history.replaceState(null,"",shareLink()+location.hash);setSync("shared");fsStart();renderTop();copyText(shareLink(),"#linkbox")}
 
 /* ---------- boot ---------- */

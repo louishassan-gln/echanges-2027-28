@@ -9,4 +9,5 @@ Carte interactive des partenaires d'échange emlyon (session 1, 2027-28), avec u
 ## Fonctionnement
 
 - Fond de carte : [OpenFreeMap](https://openfreemap.org) (© OpenMapTiles, © OpenStreetMap). Si les tuiles ne chargent pas, la page utilise un fond Natural Earth (`world.json`) et la police Noto Sans (`fonts.json`, licence OFL).
-- Le classement est enregistré dans le navigateur. Pour le partager entre appareils, la page se relie à une base Firestore : l'onglet « Mon top 15 » crée un lien privé. Toute personne qui a ce lien peut voir et modifier le classement.
+- Le classement est enregistré dans le navigateur. Pour le partager entre appareils, la page se relie à une base Firestore : l'onglet « Mon top 15 » crée un lien privé.
+- Avec ce lien, il y a un **classement général** et une **proposition par personne**. Une modification va par défaut dans la proposition de la personne ; « Appliquer au général » la rend officielle, et l'ancien général reste restaurable.
